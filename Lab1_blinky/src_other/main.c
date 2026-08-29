@@ -46,25 +46,28 @@
  *------------------------------------------------------------------------------*/
 volatile uint32_t msTicks;                      /* counts 1ms timeTicks       */
 
-char time[] __attribute__((used))= __TIME__;
+
+char time[] __attribute__((used)) = __TIME__;
 
 #ifdef __cplusplus
 int cpp __attribute__((used)) = __cplusplus;
-#else 
-int cpp __attribute__((used))= -1;
+#else
+int cpp __attribute__((used)) = -1;
 #endif
 
-char date[] __attribute__((used))= __DATE__;
-char file[]__attribute__((used))= __FILE__;
-char line	__attribute__((used))= __LINE__;
-char stdc __attribute__((used))= __STDC__;
-uint32_t armVersion __attribute__((used))= __ARMCC_VERSION;
-volatile char targetArchThumb __attribute__((used))= __thumb__; //arquitetura
+char date[] __attribute__((used)) = __DATE__;
+char file[] __attribute__((used)) = __FILE__;
+char line __attribute__((used)) = __LINE__;
+char stdc __attribute__((used)) = __STDC__;
+
+uint32_t armVersion __attribute__((used)) = __ARMCC_VERSION;
+volatile char targetArchThumb __attribute__((used)) = __thumb__; // arquitetura
 volatile int armArch __attribute__((used)) = __ARM_ARCH;
 volatile char armArchProfile __attribute__((used)) = __ARM_ARCH_PROFILE;
-uint32_t stdcVersion __attribute__((used))= __STDC_VERSION__;
-char gnuc __attribute__((used))= __GNUC__;
-char gnucminor __attribute__((used))= __GNUC_MINOR__;
+
+uint32_t stdcVersion __attribute__((used)) = __STDC_VERSION__;
+char gnuc __attribute__((used)) = __GNUC__;
+char gnucminor __attribute__((used)) = __GNUC_MINOR__;
 
 /*------------------------------------------------------------------------------
  *
