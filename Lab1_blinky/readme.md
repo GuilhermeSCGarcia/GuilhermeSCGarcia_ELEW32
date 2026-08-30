@@ -1,6 +1,6 @@
 # Laboratório 1
 
-**Verifique o funcionamento deste código. Entenda o que está sendo feito.**
+**4. Verifique o funcionamento deste código. Entenda o que está sendo feito.**
 
 Este é um programa para fazer os 4 LEDs da placa acenderem de dois modos diferentes.
 Primeiramente, ele configura o timer interno da placa para 1ms, que nesse caso, serve para habilitar a função de Delay(). Depois, configura valores padrão para as variáveis de índice (idx), direção (dir) e botões (btns) e faz a inicialização dos LEDS e dos botões.
@@ -9,7 +9,7 @@ Primeiramente, ele configura o timer interno da placa para 1ms, que nesse caso, 
 
 2. **Botão pressionado:** No momento que um dos botões é pressionado, o programa irá acender todos os LEDs (um por um, no entanto de forma tão rápida que é imperceptível), mantê-los ligados por 200 ms e então apagá-los. No próximo ciclo do programa, se o botão for solto ele voltará no próximo LED considerado no modo 1.
 
-Altere o projeto exemplo para incluir atribuir o valor destes símbolos pré definidos (predefined preprocessor symbols): `__cplusplus`, `__DATE__`, `__TIME__`, `__FILE__`, `__LINE__`, `__STDC__`, `__ARMCC_VERSION`, `__TARGET_ARCH_THUMB`, `__ARM_ARCH`, `__ARM_ARCH_PROFILE`, `__STDC_VERSION__`, `__GNUC__`, `__GNUC_MINOR__` à variáveis globais. Examine os valores atribuídos e interprete-os. (*dica: acesso o manual online do compilador ARM em uso para entender os valores de cada um destes símbolos; note que alguns deles podem não estar definidos, verifique.*) Que cuidados você precisará ter para que o compilador não descarte estes valores?
+**5.** Altere o projeto exemplo para incluir atribuir o valor destes símbolos pré definidos (predefined preprocessor symbols): `__cplusplus`, `__DATE__`, `__TIME__`, `__FILE__`, `__LINE__`, `__STDC__`, `__ARMCC_VERSION`, `__TARGET_ARCH_THUMB`, `__ARM_ARCH`, `__ARM_ARCH_PROFILE`, `__STDC_VERSION__`, `__GNUC__`, `__GNUC_MINOR__` à variáveis globais. Examine os valores atribuídos e interprete-os. (*dica: acesso o manual online do compilador ARM em uso para entender os valores de cada um destes símbolos; note que alguns deles podem não estar definidos, verifique.*) Que cuidados você precisará ter para que o compilador não descarte estes valores?
 
 ![](atributosnotused.png)
 
@@ -61,7 +61,7 @@ Os valores podem ser visualizado na imagem a seguir:
 
 A utilidade desses símbolos é principalmente orientar a equipe que desenvolve a aplicação que roda no sistema embarcado. Por exemplo, a data e o tempo indicam quando o projeto foi compilado, o file indica o caminho do .c principal, o compilador com gnuc, gnucminor, cpp, stdc e stdcVersion indicam informações sobre o padrão e modo de compilação no qual o projeto foi feito, e esse conjunto de informações pode ser importante para questões compatibilidade e a documentação que são indispensáveis em projetos grandes. Além disso, as macros armVersion targetArchThum, armArch e armArchProfile indicam informações a respeito do compilador ARM e sobre a arquitetura alvo, para que os desenvolvedores se atentem sob quais condições o software foi compilado. Essas informações em certas circunstâncias também podem ajudar na depuração e na procura por erros e bugs.
 
-## IDE
+## 8. IDE
 
 **Quais os comandos referentes a controle de execução (passo-a-passo, step-over, step-out, breakpoints,...)?**
 
