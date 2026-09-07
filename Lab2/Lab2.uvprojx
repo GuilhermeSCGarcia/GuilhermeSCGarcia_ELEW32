@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>rvmdk PART_TM4C1294NCPDT TARGET_IS_TM4C129_RA2</Define>
               <Undefine></Undefine>
-              <IncludePath>C:\ti\TivaWare_C_Series-2.2.0.295</IncludePath>
+              <IncludePath>C:\ti\TivaWare_C_Series-2.2.0.295;C:\ti\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -385,19 +385,41 @@
           <GroupName>src_my</GroupName>
           <Files>
             <File>
-              <FileName>template.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\template.c</FilePath>
-            </File>
-            <File>
               <FileName>template.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\template.h</FilePath>
+            </File>
+            <File>
+              <FileName>main.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\main.c</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
           <GroupName>scr_other</GroupName>
+          <Files>
+            <File>
+              <FileName>buttons.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl\drivers\buttons.c</FilePath>
+            </File>
+            <File>
+              <FileName>buttons.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl\drivers\buttons.h</FilePath>
+            </File>
+            <File>
+              <FileName>uartstdio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\utils\uartstdio.c</FilePath>
+            </File>
+            <File>
+              <FileName>uartstdio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\utils\uartstdio.h</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>libraries</GroupName>
