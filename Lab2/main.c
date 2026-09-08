@@ -90,14 +90,14 @@ volatile uint32_t clocks;
  *------------------------------------------------------------------------------*/
  
  // Função para contar a quantidade de clocks e de milisegundos
-void Systyck_Handler(void)
+void SysTick_Handler(void) // nome antigo Systyck_Handler(void)
 {
 	contador++;
 	clocks = contador * (120000); 
 }
 
 // Função para lidar com a interrupção do botão SW1
-void ButtonHandler(void)
+void GPIOJ_Handler(void) // nome antigo void ButtonHandler(void)
 {
 	    // Limpa o ACK da interrupção
 			uint32_t status = MAP_GPIOIntStatus(GPIO_PORTJ_BASE, true);
@@ -168,7 +168,7 @@ int main(void)
 		// Configura pro Systick fazer interrupção de 1ms em 1 ms
 		MAP_SysTickPeriodSet(g_ui32SysClock/1000);
 		// Registra qual a função da interrupção dele
-		SysTickIntRegister(Systyck_Handler);
+		//SysTickIntRegister(Systyck_Handler); <-- comentei essa linha para usar o nome padrão do CMSIS
 		// Coloca uma prioridade menor
 		MAP_IntPrioritySet(FAULT_SYSTICK, 0x80);
 		// Habilita a interrupção
@@ -177,7 +177,9 @@ int main(void)
 		MAP_SysTickEnable();
 		
 		// Registra a função pra interrupção na porta J
-		IntRegister(INT_GPIOJ, ButtonHandler);
+		//IntRegister(INT_GPIOJ, ButtonHandler); <-- comentei essa linha e substiui o nome da função pelo nome padrão CMSIS
+		//Desse modo, o compilador do C não precisa mudar o endereço da tabela de vetores para a RAM, porque essas funções 
+		//Escrevem direto na tabela.
 		// Registra que é só o pino 0 da porta J e com borda de descida
 		MAP_GPIOIntTypeSet(GPIO_PORTJ_BASE, GPIO_PIN_0, GPIO_FALLING_EDGE);
 		MAP_GPIOIntEnable(GPIO_PORTJ_BASE, GPIO_INT_PIN_0);
