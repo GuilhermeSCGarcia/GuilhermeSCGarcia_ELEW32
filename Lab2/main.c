@@ -75,8 +75,8 @@
  *
  *------------------------------------------------------------------------------*/
 uint32_t g_ui32SysClock;
-volatile uint32_t contador;
-volatile uint32_t clocks; 
+volatile uint32_t contador_ms;
+volatile uint32_t contador_clocks; 
 /*------------------------------------------------------------------------------
  *
  *      File scope vars
@@ -90,14 +90,14 @@ volatile uint32_t clocks;
  *------------------------------------------------------------------------------*/
  
  // Função para contar a quantidade de clocks e de milisegundos
-void SysTick_Handler(void) // nome antigo Systyck_Handler(void)
+void SysTick_Handler(void) 
 {
-	contador++;
-	clocks = contador * (120000); 
+	contador_ms++;
+	contador_clocks = contador_ms * (120000); 
 }
 
 // Função para lidar com a interrupção do botão SW1
-void GPIOJ_Handler(void) // nome antigo void ButtonHandler(void)
+void GPIOJ_Handler(void) 
 {
 	    // Limpa o ACK da interrupção
 			uint32_t status = MAP_GPIOIntStatus(GPIO_PORTJ_BASE, true);
@@ -106,7 +106,7 @@ void GPIOJ_Handler(void) // nome antigo void ButtonHandler(void)
 			// Desliga o LED
 			MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0);
 			UARTprintf("Apertou o botao! \n\n");
-	    UARTprintf("Levou %d ms -- %d clocks. \n\n", contador, clocks);
+	    UARTprintf("Levou %d clocks -- %d ms. \n\n", contador_clocks, contador_ms);
 	
 	    // Desabilita pra parar de contar
 	    MAP_SysTickIntDisable();
@@ -162,8 +162,6 @@ int main(void)
     
     // Configura a porta pro LED
     MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1));
-		// Acende o LED
-		MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), USER_LED1);
 		
 		// Configura pro Systick fazer interrupção de 1ms em 1 ms
 		MAP_SysTickPeriodSet(g_ui32SysClock/1000);
@@ -171,30 +169,29 @@ int main(void)
 		//SysTickIntRegister(Systyck_Handler); <-- comentei essa linha para usar o nome padrão do CMSIS
 		// Coloca uma prioridade menor
 		MAP_IntPrioritySet(FAULT_SYSTICK, 0x80);
-		// Habilita a interrupção
-		MAP_SysTickIntEnable();
-		// Habilita o Systick
-		MAP_SysTickEnable();
 		
-		// Registra a função pra interrupção na porta J
-		//IntRegister(INT_GPIOJ, ButtonHandler); <-- comentei essa linha e substiui o nome da função pelo nome padrão CMSIS
-		//Desse modo, o compilador do C não precisa mudar o endereço da tabela de vetores para a RAM, porque essas funções 
-		//Escrevem direto na tabela.
 		// Registra que é só o pino 0 da porta J e com borda de descida
 		MAP_GPIOIntTypeSet(GPIO_PORTJ_BASE, GPIO_PIN_0, GPIO_FALLING_EDGE);
 		MAP_GPIOIntEnable(GPIO_PORTJ_BASE, GPIO_INT_PIN_0);
 		// Coloca uma prioridade maior que a do Systick
 		MAP_IntPrioritySet(INT_GPIOJ, 0x40);
+
 		// Habilita a interrupção na porta J
 		MAP_IntEnable(INT_GPIOJ);
 		
+		// Acende o LED
+		MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), USER_LED1);
+		// Habilita a interrupção
+		MAP_SysTickIntEnable();
+		// Habilita o Systick
+		MAP_SysTickEnable();
 		// Habilita interrupções do processador
 		IntMasterEnable();
 		
     // Loop Forever
     while(1)
     {
-				if (contador > 3000)
+				if (contador_ms > 3000)
 				{
 					UARTprintf("Tempo de 3 segundos excedido! Fim do jogo.");
 					// Desabilita pra parar de contar
