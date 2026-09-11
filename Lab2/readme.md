@@ -116,7 +116,7 @@ O problema que queremos resolver é informar o usuário sobre qual o tempo de re
 - **Clock do Sistema:** A frequência do cristal da placa é de 25 MHz, mas optamos por usar, assim como nos projetos de exemplo, o clock de 120 MHz por meio do PLL (*Phase-Locked Loop*).
 - **LED D1:** Conectado na porta `N` e no pino `0` (`PN0`). Sua lógica é positiva (`1` no `PN0` significa aceso e `0` significa apagado).
 - **Botão SW1:** Conectado no pino `J` e no pino `0` (`PJ0`). Sua lógica é negativa (`0` no `PJ0` significa botão pressionado e `1` no `PJ0` significa botão solto). É possível fazer a leitura do valor bruto/sem *debouncing* ou a leitura já na lógica positiva/com *debouncing* por meio da função `ButtonPoll()`.
-- **Contador do SysTick:** Utilizado foi um `int` de 32 bits porque, para contar o número de clocks correspondente a 3 segundos (máximo de operação do jogo), é necessário contar até 360.000.000, o que cabe em no mínimo 29 bits.
+- **Contador do SysTick:** Foi utilizado um `int` de 32 bits. Não era realmente necessário pro contador dos milisegundos porque ele ia até no máximo 3000 que cabe em 12 bits, mas deixamos assim para ficar padronizado com o contador dos clocks que de fato precisava de 32 bits porque para o valor máximo de 360000000 é preciso pelo menos 29 bits. 
 
 ---
 
