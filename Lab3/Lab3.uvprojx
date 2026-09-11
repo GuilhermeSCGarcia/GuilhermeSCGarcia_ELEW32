@@ -387,17 +387,24 @@
             <File>
               <FileName>main.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\..\..\..\OneDrive - alunos.utfpr.edu.br\Semestre 7\Sistemas Embarcados\main.c</FilePath>
+              <FilePath>.\main.c</FilePath>
             </File>
             <File>
               <FileName>template.h</FileName>
               <FileType>5</FileType>
-              <FilePath>..\..\..\..\..\OneDrive - alunos.utfpr.edu.br\Semestre 7\Sistemas Embarcados\template.h</FilePath>
+              <FilePath>.\template.h</FilePath>
             </File>
           </Files>
         </Group>
         <Group>
           <GroupName>src_other</GroupName>
+          <Files>
+            <File>
+              <FileName>images.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\images.c</FilePath>
+            </File>
+          </Files>
         </Group>
         <Group>
           <GroupName>Libraries</GroupName>
