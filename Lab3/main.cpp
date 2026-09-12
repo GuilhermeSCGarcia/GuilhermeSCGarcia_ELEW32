@@ -1,10 +1,10 @@
 /*__________________________________________________________________________________
-|       Disciplina de Sistemas Embarcados - 2023-1
+|       Disciplina de Sistemas Embarcados - 2026-2
 |       Prof. Douglas Renaux
 |
 __________________________________________________________________________________
 |
-|		Lab 1
+|		Lab 3
 |
 __________________________________________________________________________________
 */
@@ -77,9 +77,10 @@ ________________________________________________________________________________
  *------------------------------------------------------------------------------*/
 
 //Trazendo as variáveis direto do arquivo images.c
-extern "C" {
-uint16_t EightBitHistogram(uint16_t width, uint16_t height,
-                           const uint8_t *p_image, uint16_t *p_histogram);
+extern "C" 
+{
+uint16_t EightBitHistogram(uint16_t width, uint16_t height, const uint8_t *p_image, uint16_t *p_histogram);
+	
 extern const uint16_t width0;
 extern const uint16_t height0;
 extern const uint8_t * const p_start_image0;
@@ -97,8 +98,8 @@ extern const uint32_t SystemCoreClock; //macro que tem a frequência padrão da pl
  *
  *------------------------------------------------------------------------------*/
 
-	uint16_t total_pixels; //conta a quantidade de pixels
-	uint16_t histogram[256];//tabela que guarda a contagem de pixels
+	uint16_t total_pixels;   //conta a quantidade de pixels
+	uint16_t histogram[256]; //vetor que guarda a contagem de pixels
 
 /*------------------------------------------------------------------------------
  *
@@ -146,17 +147,18 @@ void showHistogram(void)
     
     for (int i = 0; i < 256; i++)
     { 
-        UARTprintf(" Tom: %d , qtd de pixel: %d\n", i, static_cast<int>(histogram[i]));
+        UARTprintf(" Tom: %d , qtd de pixels: %d\n", i, static_cast<int>(histogram[i]));
     }
 		
 		UARTprintf(" Total de pixels processados : %d", static_cast<int>(total_pixels));
 }
  
-int main(){
+int main()
+{
 	
 	ConfigureUART(); // configura a comunicação UART
 
-	total_pixels = EightBitHistogram(width1,height1,p_start_image1,histogram);
+	total_pixels = EightBitHistogram(width1, height1, p_start_image1, histogram);
 	showHistogram();
 	
 	return 0;
