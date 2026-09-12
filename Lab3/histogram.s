@@ -17,7 +17,7 @@
 
 EightBitHistogram   PROC
 		
-	PUSH {R4-R9, LR}  			   ;guarda os valores originais dos registradores na pilha para não perder
+	PUSH {R4-R11, LR}  			   ;guarda os valores originais dos registradores na pilha para não perder
 	
 	MUL R4, R0, R1                 
 
@@ -25,8 +25,7 @@ EightBitHistogram   PROC
 	CMP R4, R5                     ;compara o tamanho da imagem com 64k
 	BLS for1                       ;se for menor ou igual salta	
 	MOV R0, #0                     ;se não retorna 0
-	POP {R4-R9}
-	BX LR 
+	POP{R4-R11, PC}
 	
 for1
 	MOV R7, #0
@@ -49,8 +48,7 @@ loop2
 	CMP R7,R4						;Compara R7 com R4 para ver se terminou o vetor de imagem
 	BLO loop2			
 	MOV R0, R7   					;Coloca a quantidade de pixels efetivamente processada no iterador
-	POP {R4-R9}					    ;Retoma os valores originais dos registradores
-	BX LR 
+	POP	{R4-R11, PC}					    ;Retoma os valores originais dos registradores
 	ENDP
 		
 	ALIGN

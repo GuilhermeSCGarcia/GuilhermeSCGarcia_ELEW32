@@ -64,11 +64,14 @@ ________________________________________________________________________________
 #include "utils/uartstdio.h"
 #include "driverlib/systick.h"
 
+
 /*------------------------------------------------------------------------------
  *
  *      Typedefs and constants
  *
  *------------------------------------------------------------------------------*/
+ 
+ #define DWT_CYCCNT  (*((volatile uint32_t *)0xE0001004))
 
 /*------------------------------------------------------------------------------
  *
@@ -100,12 +103,21 @@ extern const uint32_t SystemCoreClock; //macro que tem a frequência padrão da pl
 
 	uint16_t total_pixels;   //conta a quantidade de pixels
 	uint16_t histogram[256]; //vetor que guarda a contagem de pixels
+	uint32_t t_inicio;
+	uint32_t t_fim;
+	uint32_t t_total;
 
 /*------------------------------------------------------------------------------
  *
  *      Functions
  *
  *------------------------------------------------------------------------------*/
+
+	void showHistogram(void);
+	extern "C"
+		{
+			void DWTinit();
+		}
 /**
  * Main function.
  *
@@ -142,23 +154,38 @@ extern const uint32_t SystemCoreClock; //macro que tem a frequência padrão da pl
 //Função para mostrar o histograma em forma de tabela
 void showHistogram(void)
 {
-		
-    UARTprintf("\n Tabela do histograma:\n");
-    
-    for (int i = 0; i < 256; i++)
-    { 
-        UARTprintf(" Tom: %d , qtd de pixels: %d\n", i, static_cast<int>(histogram[i]));
-    }
-		
-		UARTprintf(" Total de pixels processados : %d", static_cast<int>(total_pixels));
+	
+		if(total_pixels == 0)
+		{
+			UARTprintf("Erro: imagem maior que 64K pixels!");
+		} 
+		else
+		{	
+			UARTprintf("\n Tabela do histograma:\n");
+			
+			for (int i = 0; i < 256; i++)
+			{ 
+					UARTprintf(" Tom: %d , qtd de pixels: %d\n", i, static_cast<int>(histogram[i]));
+			}
+			
+			UARTprintf(" Total de pixels processados : %d\n", static_cast<int>(total_pixels));
+			UARTprintf(" Clock do sistema : %d\n", static_cast<int>(SystemCoreClock));
+			UARTprintf(" Tempo de execucao do codigo: %u ciclos\n", t_total);
+	}
 }
+
+
+
  
 int main()
 {
 	
 	ConfigureUART(); // configura a comunicação UART
-
-	total_pixels = EightBitHistogram(width1, height1, p_start_image1, histogram);
+	DWTinit();       //inicia o timer
+	t_inicio = DWT_CYCCNT; //Guarda quantos clocks ja temos antes de rodar o programa
+	total_pixels = EightBitHistogram(10003, 1500, p_start_image0, histogram);
+	t_fim = DWT_CYCCNT; //Guarda quantos clocks temos após rodar o programa
+	t_total = t_fim - t_inicio; //Calcula a quantidade efetiva de clocks em que o programa rodou.
 	showHistogram();
 	
 	return 0;
