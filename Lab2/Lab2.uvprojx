@@ -340,7 +340,7 @@
               <MiscControls></MiscControls>
               <Define>rvmdk PART_TM4C1294NCPDT TARGET_IS_TM4C129_RA2</Define>
               <Undefine></Undefine>
-              <IncludePath>C:\ti\TivaWare_C_Series-2.2.0.295;C:\ti\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl</IncludePath>
+              <IncludePath>..\..\TivaWare_C_Series-2.2.0.295;..\..\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -427,7 +427,7 @@
             <File>
               <FileName>driverlib.lib</FileName>
               <FileType>4</FileType>
-              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\driverlib\rvmdk\driverlib.lib</FilePath>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\driverlib\rvmdk\driverlib.lib</FilePath>
             </File>
           </Files>
         </Group>

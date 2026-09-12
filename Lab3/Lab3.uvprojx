@@ -338,7 +338,7 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define></Define>
+              <Define>PART_TM4C1294NCPDT, TARGET_IS_TM4C129_RA0</Define>
               <Undefine></Undefine>
               <IncludePath>..\..\TivaWare_C_Series-2.2.0.295;..\..\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl</IncludePath>
             </VariousControls>
@@ -385,14 +385,19 @@
           <GroupName>src_my</GroupName>
           <Files>
             <File>
-              <FileName>main.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\main.c</FilePath>
-            </File>
-            <File>
               <FileName>template.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\template.h</FilePath>
+            </File>
+            <File>
+              <FileName>histogram.s</FileName>
+              <FileType>2</FileType>
+              <FilePath>.\histogram.s</FilePath>
+            </File>
+            <File>
+              <FileName>main.cpp</FileName>
+              <FileType>8</FileType>
+              <FilePath>.\main.cpp</FilePath>
             </File>
           </Files>
         </Group>
@@ -413,6 +418,16 @@
               <FileName>driverlib.lib</FileName>
               <FileType>4</FileType>
               <FilePath>..\..\TivaWare_C_Series-2.2.0.295\driverlib\rvmdk\driverlib.lib</FilePath>
+            </File>
+            <File>
+              <FileName>uartstdio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\utils\uartstdio.c</FilePath>
+            </File>
+            <File>
+              <FileName>uartstdio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\utils\uartstdio.h</FilePath>
             </File>
           </Files>
         </Group>
