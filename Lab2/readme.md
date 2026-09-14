@@ -66,11 +66,11 @@ O planejamento do laboratório pode ser entendido nesses seguintes passos:
 12. Ajustar seus funcionamentos para os requeridos.   
 13. Testar. 
 
-**Definição do problema a ser resolvido**
+## Definição do problema a ser resolvido
 
 O problema que queremos resolver é informar o usuário sobre qual o tempo de reação dele dado um estímulo visual utilizando do conceito de um jogo simples.   
 
-**Especificação da solução**
+## Especificação da solução
 
 O jogo deve ligar o LED D1 para informar ao jogador o início do jogo.  
 O LED D1 deve ser aceso até 1 segundo após o início da operação da placa.  
@@ -83,7 +83,7 @@ Usar interrupções de GPIO.
 Pode usar interrupções de SysTick.  
 O vetor de exceções deve estar na memória flash e não na RAM.
 
-**Estudo da plataforma de HW**
+## Estudo da plataforma de HW
 
 Optamos por usar, assim como nos projetos de exemplo o clock de 120 MHz por meio do PLL (Phase-Locked Loop).  
 
