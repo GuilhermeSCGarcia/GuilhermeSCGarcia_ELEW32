@@ -131,13 +131,13 @@ Para medir o tempo de execução do código, habilitamos o registrado **CYCCNT**
 
 #### Caso de Erro
 
-![][image2]
+![image2.png](image2.png)
 
 Como podemos observar, ao passar dados de uma imagem maior que 64K, a função retorna 0, atestando o comportamento correto do algoritmo no caso de erro. Podemos informar o usuário utilizando a função que mostra o histograma de maneira visual.
 
 #### Caso Teste 1
 
-![][image3]
+![image3.png](image3.png)
 
 Para o caso 1, usamos como teste base os parâmetros passados na página 10 das especificações do laboratório, modificados no arquivo image.c. Aqui como podemos perceber, tivemos uma alta contagem de ciclos para uma imagem aparente bem pequena, isso se deve ao overhead de limpeza do vetor do histograma, que preenche com zeros todas as 256 posições do vetor.
 
@@ -149,7 +149,7 @@ Tempo em ms $= \frac{1735}{16\,000\,000}\text{ s} = 0.0001084375\text{ s} \appro
 
 #### Caso Teste 2
 
-![][image4]
+![image4.png](image4.png)
 
 Para o caso teste 2, usamos a imagem de dimensão 160x120 pixels. Percebemos um aumento significativo no número de ciclos por causa do aumento do tamanho da imagem em relação ao caso de teste 1\. No final temos os seguintes resultados:
 

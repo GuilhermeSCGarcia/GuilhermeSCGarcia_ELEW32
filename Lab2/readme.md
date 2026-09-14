@@ -132,7 +132,7 @@ Das funções abordadas no passo anterior, não foram utilizadas a **IntRegister
 
 **GPIOIntStatus(GPIO\_PORTJ\_BASE, true)** e **GPIOIntClear(GPIO\_PORTJ\_BASE, status)** Essas funções servem para limpar o ACK da interrupção, fazendo com que no momento que a interrupção do botão ocorrer ela ocorra uma única vez e não fique disparando a função de Handler indefinidamente. 
 
-![][image1]
+![image1.png](image1.png)
 
 ## Configuração do projeto na IDE (Keil uVision).
 
@@ -149,7 +149,7 @@ Para testes e depuração, iremos mostrar que as configurações escolhidas para
 
 Começando com o clock, que foi configurado para 120 MHz. Conferindo os registradores que controlam o sistema (SYSCLT), podemos conferir se a função SysCtlClockFreqSet(uint32\_t ui32Config, uint32\_t ui32SysClock), realmente configura corretamente o clock, no registrador Run and Sleep Mode Configuration Register (RSCLKCFG) que é usado para configurar o clock. Abaixo a uma imagem do debugger do Keil:
 
-![][image2]
+![image2.png](image2.png)
 
 Consultando a tabela 5.3 do manual da placa, confirmamos que o sistema está usando o seu oscilador principal e que o PPL está ativado, como mostra a linha PPLSRC e USEPPL.
 
@@ -159,9 +159,7 @@ Além disso, podemos conferir as configurações do Systick e confirmar que a fu
 
 ### Tabela de Vetor em FLASH (RNF 5\)
 
-Garantindo que a tabela de vetor de interrupções e exceções está na memória flash, podemos conferir que após a execução das funções que fazem a configuração do programa, ao entrar no loop principal onde é esperado o aperto do botão do usuário, o valor do endereço do registrador (VTOR) está contido no espaço de endereço da memória flash da placa:
-
-![][image3]
+Garantindo que a tabela de vetor de interrupções e exceções está na memória flash, podemos conferir que após a execução das funções que fazem a configuração do programa, ao entrar no loop principal onde é esperado o aperto do botão do usuário, o valor do endereço do registrador (VTOR) está contido no espaço de endereço da memória flash da placa, como mostrado na imagem a cima.
 
 ## 5.2. Qual o papel do registrador VTOR de um Cortex-M4? Em que periférico integrado está localizado? Consultando o valor corrente do VTOR é possível saber se o vetor de exceções está na Flash ou na RAM?
 
@@ -175,7 +173,7 @@ Funções como a IntRegister() e a SysTickIntRegister() fazem sobrescrita na tab
 
 # 6\. Questões adicionais 
 
-**![][image4]**
+![image4.png](image4.png)
 
 Na situação em que a execução está parada na primeira linha da função main, logo após a  
 carga do programa. 
