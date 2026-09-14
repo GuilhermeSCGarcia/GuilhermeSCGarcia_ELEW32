@@ -399,6 +399,11 @@
               <FileType>8</FileType>
               <FilePath>.\main.cpp</FilePath>
             </File>
+            <File>
+              <FileName>DWT_innit.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\DWT_innit.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>

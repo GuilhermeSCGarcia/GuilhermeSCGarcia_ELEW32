@@ -50,19 +50,15 @@ ________________________________________________________________________________
 #include "inc/hw_types.h"
 #include "inc/hw_ints.h"
 #include "inc/hw_memmap.h"
-#include "driverlib/sysctl.h"
 #include "driverlib/gpio.h"
-#include "driverlib/debug.h"
-#include "driverlib/fpu.h"
-#include "driverlib/gpio.h"
-#include "driverlib/interrupt.h"
 #include "driverlib/pin_map.h"
 #include "driverlib/rom.h"
 #include "driverlib/rom_map.h"
 #include "driverlib/sysctl.h"
 #include "driverlib/uart.h"
 #include "utils/uartstdio.h"
-#include "driverlib/systick.h"
+
+
 
 
 /*------------------------------------------------------------------------------
@@ -113,19 +109,15 @@ extern const uint32_t SystemCoreClock; //macro que tem a frequência padrão da pl
  *
  *------------------------------------------------------------------------------*/
 
-	void showHistogram(void);
-	extern "C"
-		{
-			void DWTinit();
-		}
-/**
- * Main function.
- *
- * @param[in] argc - not used, declared for compatibility
- * @param[in] argv - not used, declared for compatibility
- * @returns int    - not used, declared for compatibility
- */
- 
+
+void showHistogram(void);
+void ConfigureUART(void);
+
+extern "C"
+{
+		void DWTinit();
+}
+
  void ConfigureUART(void)
 {
     //
@@ -150,8 +142,8 @@ extern const uint32_t SystemCoreClock; //macro que tem a frequência padrão da pl
     //
     UARTStdioConfig(0, 115200, SystemCoreClock);
 }
-
-//Função para mostrar o histograma em forma de tabela
+		
+		//Função para mostrar o histograma em forma de tabela
 void showHistogram(void)
 {
 	
@@ -173,8 +165,15 @@ void showHistogram(void)
 			UARTprintf(" Tempo de execucao do codigo: %u ciclos\n", t_total);
 	}
 }
-
-
+		
+/**
+ * Main function.
+ *
+ * @param[in] argc - not used, declared for compatibility
+ * @param[in] argv - not used, declared for compatibility
+ * @returns int    - not used, declared for compatibility
+ */
+ 
 
  
 int main()
@@ -183,7 +182,7 @@ int main()
 	ConfigureUART(); // configura a comunicação UART
 	DWTinit();       //inicia o timer
 	t_inicio = DWT_CYCCNT; //Guarda quantos clocks ja temos antes de rodar o programa
-	total_pixels = EightBitHistogram(10003, 1500, p_start_image0, histogram);
+	total_pixels = EightBitHistogram(width1, height1, p_start_image1, histogram);
 	t_fim = DWT_CYCCNT; //Guarda quantos clocks temos após rodar o programa
 	t_total = t_fim - t_inicio; //Calcula a quantidade efetiva de clocks em que o programa rodou.
 	showHistogram();
