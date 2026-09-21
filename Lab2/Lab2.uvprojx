@@ -402,22 +402,22 @@
             <File>
               <FileName>buttons.c</FileName>
               <FileType>1</FileType>
-              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl\drivers\buttons.c</FilePath>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl\drivers\buttons.c</FilePath>
             </File>
             <File>
               <FileName>buttons.h</FileName>
               <FileType>5</FileType>
-              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl\drivers\buttons.h</FilePath>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\examples\boards\ek-tm4c1294xl\drivers\buttons.h</FilePath>
             </File>
             <File>
               <FileName>uartstdio.c</FileName>
               <FileType>1</FileType>
-              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\utils\uartstdio.c</FilePath>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\utils\uartstdio.c</FilePath>
             </File>
             <File>
               <FileName>uartstdio.h</FileName>
               <FileType>5</FileType>
-              <FilePath>C:\ti\TivaWare_C_Series-2.2.0.295\utils\uartstdio.h</FilePath>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\utils\uartstdio.h</FilePath>
             </File>
           </Files>
         </Group>
