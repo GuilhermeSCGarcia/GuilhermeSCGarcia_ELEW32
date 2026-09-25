@@ -3,14 +3,14 @@
 |       Prof. Douglas Renaux
 | __________________________________________________________________________________
 |
-|		Lab 2
+|		Lab 4b
 | __________________________________________________________________________________
 */
 
 /**
  * @file     insert filename here
  * @author   insert authors names here
- * @brief    Solution to Lab1 of ELF74/CSW41 - UTFPR. \n 
+ * @brief    Solution to Lab4b of ELF74/CSW41 - UTFPR. \n 
  *           Tools instalation and validation procedure.\n 
  *           Show messages on terminal using std::cout. \n 
  *           Show current value of some predefined macros (preprocessor symbols).\n 
@@ -61,34 +61,113 @@
  *
  *------------------------------------------------------------------------------*/
 #define USER_LED1  GPIO_PIN_1
-#define USER_LED2  GPIO_PIN_0
 
 #define DWT_CYCCNT  (*((volatile uint32_t *)0xE0001004))
-	 
-//Trazendo as variáveis direto do arquivo images.c
-extern void teste();
+
+#define SYST_CSR  (*((volatile uint32_t *)0xE000E010))
+	
+#define SYST_RVR  (*((volatile uint32_t *)0xE000E014))
+	
+#define SYST_CVR  (*((volatile uint32_t *)0xE000E018))
+	
+#define GPIO_PORTN_DATA_R (*((volatile uint32_t *)0x40064008))
+	
+#define DWT_CYCCNT  (*((volatile uint32_t *)0xE0001004))
+	
+extern void mil_pulsos_assembly();
+
+extern void DWTinit();
 
 /*------------------------------------------------------------------------------
  *
  *      Global vars
  *
  *------------------------------------------------------------------------------*/
+
 uint32_t g_ui32SysClock;
-volatile uint32_t contador_ms;
-volatile uint32_t contador_clocks; 
+
+volatile bool estado_led;
+
+volatile uint32_t qtd_vezes;
+
 /*------------------------------------------------------------------------------
  *
  *      File scope vars
  *
  *------------------------------------------------------------------------------*/
+	
+uint32_t t_inicio;
+	
+uint32_t t_fim;
+	
+uint32_t t_total_assembly;
+uint32_t t_total_c;
+uint32_t t_total_tiva;
 
 /*------------------------------------------------------------------------------
  *
  *      Functions
  *
  *------------------------------------------------------------------------------*/
- 
 
+void SysTick_Handler(void) 
+{
+		estado_led = !(estado_led);
+	  qtd_vezes++;
+}
+
+
+void mil_pulsos_C()
+{
+		int i;
+		for(i = 0; i < 1000; i++)
+		{
+			SYST_CSR = 0;                   // limpa o valor atual
+			
+			GPIO_PORTN_DATA_R = 2;          // liga o led
+			
+			SYST_RVR = 3999999;             // define o tempo da contagem
+			SYST_CVR = 0;                   // limpa o valor atual
+			SYST_CSR = 5;                   // clock do processador e enable no systick - 101
+			
+			while (SYST_CSR != 0x00010005)  // espera terminar a contagem
+			{
+			}
+			
+			GPIO_PORTN_DATA_R = 0;          // apagar o led
+			
+			while (SYST_CSR != 0x00010005)  // espera terminar a contagem de novo
+			{
+			}
+			
+		}
+}
+
+void mil_pulsos_tiva()
+{
+		estado_led = true;
+		qtd_vezes = 0;
+	
+	  // conta 2000 porque ele gera uma interrupção para acender e uma pra apagar, 
+	  // então 2000 interrupções pra 1000 pulsos
+	  while(qtd_vezes < 2000)                  
+		{
+			MAP_SysTickPeriodSet(4000000);   // define o tempo da contagem
+			
+			MAP_SysTickIntEnable();          // habilita a interrupção
+			MAP_SysTickEnable();             // habilita a contagem
+			
+			if(estado_led)
+			{
+				MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), (USER_LED1));   // acende o led
+			}
+			else
+			{
+				MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0);             // apaga o led
+			}
+			
+		}
+}
 
 /**
  * Main function.
@@ -103,25 +182,33 @@ int main(void)
     // Run from the PLL at 120 MHz.
     g_ui32SysClock = SysCtlClockFreqSet((SYSCTL_XTAL_25MHZ | SYSCTL_OSC_MAIN | SYSCTL_USE_PLL | SYSCTL_CFG_VCO_240), 120000000);
 
-	
-    // Enable e espera que a porta esteja pronta para acesso
+    // enable e espera que a porta do led esteja pronta para acesso
     MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPION);
     while(!SysCtlPeripheralReady(SYSCTL_PERIPH_GPION))
     {
     }
     
-    // Configura a porta pro LED
-    MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1 | USER_LED2));
+    // configura a porta pro LED como saída
+    MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1));
 		
-		// Acende o LED
-		//MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1 | USER_LED2), (USER_LED1 | USER_LED2));
+		DWTinit();
 
+		t_inicio = DWT_CYCCNT;
+		mil_pulsos_assembly();
+		t_fim = DWT_CYCCNT;
+		t_total_assembly = t_fim - t_inicio;
+
+		t_inicio = DWT_CYCCNT;		
+		mil_pulsos_C();
+		t_fim = DWT_CYCCNT;
+		t_total_c = t_fim - t_inicio;
 		
-    // Loop Forever
-    while(1)
-    {
-			teste();
-		}
+		t_inicio = DWT_CYCCNT;	
+		mil_pulsos_tiva();
+		t_fim = DWT_CYCCNT;
+		t_total_tiva = t_fim - t_inicio;
+		
+		
 		
     return 0;
 }

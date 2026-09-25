@@ -385,14 +385,19 @@
           <GroupName>src_my</GroupName>
           <Files>
             <File>
-              <FileName>teste.s</FileName>
-              <FileType>2</FileType>
-              <FilePath>.\teste.s</FilePath>
+              <FileName>DWT_innit.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\DWT_innit.c</FilePath>
             </File>
             <File>
-              <FileName>teste.c</FileName>
+              <FileName>main.s</FileName>
+              <FileType>2</FileType>
+              <FilePath>.\main.s</FilePath>
+            </File>
+            <File>
+              <FileName>main.c</FileName>
               <FileType>1</FileType>
-              <FilePath>.\teste.c</FilePath>
+              <FilePath>.\main.c</FilePath>
             </File>
           </Files>
         </Group>
