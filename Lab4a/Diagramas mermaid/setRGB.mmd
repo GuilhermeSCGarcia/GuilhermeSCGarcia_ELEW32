@@ -1,0 +1,36 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'fontSize': '18px'}}}%%
+
+
+
+flowchart TB
+subgraph fluxoPrincipal[setRGBLights]
+  direction TB
+      Inicio([Inicio]) --> CheckBtn{"(joyStickButtonFlag == 1)"}
+
+      CheckBtn -- Não (Pressionado) --> ApagaTudo["Apaga LED RGB\n(0, 0, 0)\n"]
+      ApagaTudo --> Retorna
+
+      CheckBtn -- Sim (Solto) --> CalcDist["Calcula deslocamento do centro \n distX = |joyXAxis - 2048|\ndistY = |joyY - 2048|\ndist = max(distX, distY)"]
+
+      CalcDist --> F1{"dist >= 1792?"}
+      F1 -- Sim --> C_Branco["Branco (R=1, G=1, B=1)"\n Região mais externa]
+      F1 -- Não --> F2{"dist >= 1536?"}
+
+      F2 -- Sim --> C_Amarelo["Amarelo (R=1, G=1, B=0)"]
+      F2 -- Não --> F3{"dist >= 1280?"}
+
+      F3 -- Sim --> C_Magenta["Magenta (R=1, G=0, B=1)"]
+      F3 -- Não --> F4{"dist >= 1024?"}
+
+      F4 -- Sim --> C_Ciano["Ciano (R=0, G=1, B=1)"]
+      F4 -- Não --> F5{"dist >= 768?"}
+
+      F5 -- Sim --> C_Vermelho["Vermelho (R=1, G=0, B=0)"]
+      F5 -- Não --> F6{"dist >= 512?"}
+
+      F6 -- Sim --> C_Verde["Verde (R=0, G=1, B=0)"]
+      F6 -- Não --> C_Azul["Azul (R=0, G=0, B=1)\nRegião central"]
+
+      C_Branco & C_Amarelo & C_Magenta & C_Ciano & C_Vermelho & C_Verde & C_Azul --> WritePins["Atualiza pinos:\nPF2 (Vermelho)\nPF3 (Verde)\nPG0 (Azul)"]
+      WritePins --> Retorna([Retorna])
+    end

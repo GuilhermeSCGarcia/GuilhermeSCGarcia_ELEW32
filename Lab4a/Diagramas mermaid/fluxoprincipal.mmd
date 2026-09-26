@@ -1,0 +1,36 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'fontSize': '18px'}}}%%
+
+flowchart TB
+    subgraph fluxoPrincipal ["Fluxo Principal"]
+        direction TB
+        Main --> LoopEspera{"flagMostrar = 1?"}
+        
+        LoopEspera -- Não --> LoopEspera
+        LoopEspera -- Sim --> LeituraADC[Lê Eixos X e Y do Joystick via ADC]
+        
+        LeituraADC --> Armazena["joyXAxis = bufferAxisValues[0]
+					joyYAxis = bufferAxisValues[1]"]
+        Armazena --> LeituraBotao[Lê Botão do Joystick via GPIO do PC6\n Guarda o valor em joyStickButtonFlag]
+        LeituraBotao --> AcionaLED[[setRGBLights]]
+        AcionaLED --> EnviaUART[[showUart]]
+        EnviaUART --> ResetaFlag[flagMostrar = 0]
+        
+        ResetaFlag --> LoopEspera
+    end
+
+    subgraph Interrupcao ["Interrupção SysTick"]
+        direction TB
+        Tick([Tick 1 ms]) --> incrementaif{flagMostrar = 0?} 
+        
+        incrementaif -- Sim  --> incrementarCounStick[countSystick++]
+        incrementaif -- Não --> Atingiu200
+
+        incrementarCounStick --> Atingiu200{"countSystick == 200?"}
+        
+        Atingiu200 -- Sim --> SetaFlag["flagMostrar = 1"]
+        SetaFlag --> ZeraCont["countSystick = 0"]
+        ZeraCont --> FimTick([Retorna])
+        
+        Atingiu200 -- Não --> FimTick
+    end
+

@@ -1,0 +1,12 @@
+%%{init: {'theme': 'neutral', 'themeVariables': {'fontSize': '18px'}}}%%
+
+flowchart TB
+    subgraph fluxoPrincipal[ShowUart]
+    direction TB
+        Inicio([Inicio]) 
+        -->UARTprintf1("POS HORIZONTAL: %i"\njoyXAxis)
+        -->UARTprintf2("POS VERTICAL: %i"\njoyYAxis)
+        -->UARTprintf3("LUZES DO LED(R,G,B):(%i,%i,%i)\nredFlag\ngreenFlag\nblueFlag")
+	    -->UARTprintf4("BOTAO DO ANALOGICO: %i"\njoyStickButtonFlag)
+        -->Fim([Retorna])   
+    end
