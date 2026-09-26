@@ -2,15 +2,15 @@
 
 ## Sumário
 
-- [1. Introdução](#1-introducao)
+- [1. Introdução](#1-introdução)
 - [2. Planejamento das fases do processo de desenvolvimento](#2-planejamento-das-fases-do-processo-de-desenvolvimento)
-- [3. Definição do problema a ser resolvido](#3-definicao-do-problema-a-ser-resolvido)
-- [4. Especificação da solução](#3-especificação-da-solucao)
-- [5. Estudo da plataforma de HW (placa Tiva e seu processador)](#4-estudo-da-plataforma-de-hw)
+- [3. Definição do problema a ser resolvido](#3-definição-do-problema-a-ser-resolvido)
+- [4. Especificação da solução](#4-especificação-da-solução)
+- [5. Estudo da plataforma de HW (placa Tiva e seu processador)](#5-estudo-da-plataforma-de-hw)
 - [6. Estudo da plataforma de SW](#6-estudo-da-plataforma-de-sw)
-- [7. Projeto (design) da solução](#7-projeto-design-da-solucao)
-- [8. Configuração do projeto na IDE (uVision)](#8-configuracao-do-projeto-na-ide-uvision)
-- [9. Teste e depuração](#9-teste-e-depuracao)
+- [7. Projeto (design) da solução](#7-projeto-design-da-solução)
+- [8. Configuração do projeto na IDE (Keil uVision)](#8-configuração-do-projeto-na-ide-keil-uvision)
+- [9. Teste e depuração](#9-teste-e-depuração)
   - [PARTE A](#parte-a)
   - [PARTE B](#parte-b)
 
