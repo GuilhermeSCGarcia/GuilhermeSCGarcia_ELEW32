@@ -1,10 +1,26 @@
-# **1 . Introdução**
+# **Relatório Lab4A e Lab4B**
+
+## Sumário
+
+- [1. Introdução](#1-Introducao)
+- [2. Planejamento das fases do processo de desenvolvimento](#2-planejamento-das-fases-do-processo-de-desenvolvimento)
+- [3. Definição do problema a ser resolvido](#3-definição-do-problema-a-ser-resolvido)
+- [4. Especificação da solução](#3-especificação-da-solução)
+- [5. Estudo da plataforma de HW (placa Tiva e seu processador)](#4-estudo-da-plataforma-de-hw)
+- [6. Estudo da plataforma de SW](#6-estudo-da-plataforma-de-sw)
+- [7. Projeto (design) da solução](#7-projeto-design-da-solução)
+- [8. Configuração do projeto na IDE (uVision)](#8-configuração-do-projeto-na-ide-uvision)
+- [9. Teste e depuração](#9-teste-e-depuração)
+  - [PARTE A](#parte-a)
+  - [PARTE B](#parte-b)
+
+## **1 . Introdução**
 
 Esse é o relatório do laboratório 4 da disciplina de Sistemas Embarcados. Nesse experimento, iremos interagir com alguns periféricos da placa educacional BoosterPack MKII: um analógico joystick com 2 eixos, e 3 leds RGB multicolorido, além do UART para a comunicação com o computador. Também iremos medir o tempo e comparar cada uma das técnicas para gerar um pulso PWM, sendo elas assembly, C e C \+ Tivaware. 
 
 O objetivo desse experimento é aprofundar o conhecimento nas técnicas de interação da placa TM4C1294CNPDT com o BoosterPack, assim como com os periféricos. Além disso, conhecer os efeitos de se fazer um algoritmo de pulsos usando o Systick com 3 diferentes técnicas. 
 
-# **2\. Planejamento das fases do processo de desenvolvimento**
+## **2\. Planejamento das fases do processo de desenvolvimento**
 
 **PRÉ-LABORATÓRIO**
 
@@ -38,19 +54,19 @@ O objetivo desse experimento é aprofundar o conhecimento nas técnicas de inter
 7. Medir o seu desempenho e selecionar a variável resultante no watch 1\.  
 8. Comparar os resultados.
 
-# **3\. Definição do problema a ser resolvido**
+## **3\. Definição do problema a ser resolvido**
 
 O problema que queremos resolver na parte A do Lab4 é usar a posição horizontal e vertical do analógico do periférico BoosterPack MK II para mandar um padrão de sinais para os LEDS RGB e acendê-los de acordo com o estado dessas variáveis, informando isso ao usuário.
 
 Na parte B, queremos implementar a geração de pulsos no LED1 com 3 diferentes técnicas. 
 
-# **4\. Especificação da solução**
+## **4\. Especificação da solução**
 
 A solução a ser implementada para a parte A consiste em usar o recurso de conversão analógica/digital da placa para ler a posição horizontal e vertical do analógico, e usar a leitura digital para ler o botão do analógico. Usando esses dados, conseguimos fazer um procedimento baseado na posição do analógico e do botão para acender os leds RGB. Por fim, informamos ao usuário sobre a posição do analógico, o estado do botão e os LEDS através de uma comunicação UART com o computador, a cada 200 ms .
 
-	A solução a ser implementada para a parte B consiste em no arquivo principal em C, inicializar o clock em seu valor máximo para alcançar a máxima frequência e inicializar a porta do LED1 e em seguida implementar uma função em assembly, que ligue e desligue o LED1 usando o Systick para impor um tamanho aceitável de pulso 1000 vezes. Na sequência, será implementada a mesma função em C e em C \+ Tivaware. Partindo do baixo para o alto nível. 
+A solução a ser implementada para a parte B consiste em no arquivo principal em C, inicializar o clock em seu valor máximo para alcançar a máxima frequência e inicializar a porta do LED1 e em seguida implementar uma função em assembly, que ligue e desligue o LED1 usando o Systick para impor um tamanho aceitável de pulso 1000 vezes. Na sequência, será implementada a mesma função em C e em C \+ Tivaware. Partindo do baixo para o alto nível. 
 
-# **5\. Estudo da plataforma de HW** 
+## **5\. Estudo da plataforma de HW** 
 
 Precisamos entender alguns aspectos importantes a respeito da arquitetura da placa, do BoosterPack MKII e do Cortex-M4:
 
@@ -99,7 +115,7 @@ Para mandar um sinal digital nos leds RGB, precisamos configurar as portas F e G
 
 O diagrama de blocos abaixo representa a ligação da BoosterPack MKII com a Tiva:
 
-![][image1]
+![][]
 
 **Cycle Counter and Related Timers (CYCCNT):** 
 
@@ -117,7 +133,7 @@ O LED1 que já tinha sido utilizado em outros laboratórios estava como sempre c
 
 Considerando o clock configurado de 120MHz, para que fosse possível ver o pulso sendo gerado no LED, escolhemos um valor de contagem de 4000, assim cada contagem leva cerca de 33,2 µs multiplicado por 2 pois contamos para o LED aceso e depois para ele apagado. Então a duração dos 1000 pulsos é cerca de 66,4 segundos para cada função. 
 
-# **6\. Estudo da plataforma de SW**
+## **6\. Estudo da plataforma de SW**
 
 **Inicialização:**
 
@@ -125,7 +141,6 @@ As funções descritas aqui são de uso geral no sistema, e precisam ser chamada
 
 * SysCtlPeripheralEnable (uint32\_t ui32Peripheral) Habilitar o clock no periférico específico.  
 * SysCtlPeripheralReady (uint32\_t ui32Peripheral) Determina se o periférico está pronto para uso.
-
 
 **GPIO:**
 
@@ -166,7 +181,7 @@ Listando as funções de inicialização do dispositivo conversor na ordem que s
 * SysTickEnable (void) Habilita a contagem do Systick.  
 * IntMasterEnable (void) Habilita interrupções do processador. 
 
-# **7\. Projeto (design) da solução**
+## **7\. Projeto (design) da solução**
 
 O projeto leva em consideração a seguinte regra: precisamos a cada 200ms, fazer uma leitura dos GPIO e ativar o sequenciador do dispositivo conversor analógico para fazer a leitura requisitada. Então primeiramente fazemos as configurações iniciais, aqui a velocidade de clock não será um fator crítico, então será usado a configuração base do projeto de exemplo, 120MHz, através da função SysCtlClockFreqSet.
 
@@ -207,7 +222,7 @@ Guardados os valores convertidos de posição, do botão e os valores escolhidos
 
 O fluxograma abaixo descreve o funcionamento da rotina para ler o valores e fazer a ativação dos leds, que foi separado em duas imagens, uma com o fluxograma principal do código, e o outro com a lógica para acender os LEDS. 
 
-![][image2]![][image3]![][image4]
+![](Diagramas%20mermaid/fluxoprincipal.png)![](Diagramas%20mermaid/setRGB.png)![](Diagramas%20mermaid/showUart.png)
 
 Na parte B na função main() são usadas as funções citadas anteriormente para habilitar o clock de 120MHz e para habilitar a porta PN0 para uso. Em seguida é inicializado o DWT e o valor de DWT\_CYCNT é armazenado em variáveis antes e depois da chamada de cada uma das funções de geração de pulsos.  Essas variáveis foram fixadas no Watch 1 para que seus valores pudessem ser acessados para análise. 
 
@@ -219,7 +234,7 @@ Na função mil\_pulsos\_C() o procedimento foi exatamente o mesmo, mas foram us
 
 Já na função mil\_pulsos\_tiva() o procedimento foi um pouco diferente. Como com as funções do Tivaware não é possível ler diretamente o valor atual da contagem, foi usada a interrupção do Systick. Na função é inicializado o valor da contagem, e a interrupção e a contagem são habilitadas. Enquanto não ocorrerem 2000 interrupções (já que é gerada uma interrupção para acender o LED e uma para apagar) é escrito no LED1 o valor correspondente a variável estado\_led. Na função SystickP\_Handler() a cada vez que ocorre a interrupção o valor da variável estado\_led é alterado para o seu oposto e a quantidade de interrupções ocorridas é incrementado. 
 
-# **8\. Configuração do projeto na IDE (Keil uVision).**
+## **8\. Configuração do projeto na IDE (Keil uVision).**
 
 Placa TM4C1294NCPDT em Device.
 
@@ -229,9 +244,9 @@ Define de Preprocessor Symbols em C/C++ “rvmdk PART\_TM4C1294NCPDT TARGET\_IS\
 
 Stellaris ICDI em Debug. 
 
-9. # **Teste e depuração.**
+## **9\. Teste e depuração.**
 
-**PARTEA:**
+**PARTE A:**
 
 **Systick:** O funcionamento correto Systick é evidenciado pela debug do keil, colocando um breakpoint no início da função main e conferindo os valores nos registradores de controle:
 
@@ -258,15 +273,15 @@ Foi feita uma inspeção visual dos valores mostrados no console, testado os ext
 | 6 | (1, 1, 0\) | 1536≤dist\<1792 | Amarelo |
 | 7 | (1, 1, 1\) | dist≥1792 | Branco |
 
-**PARTB:**
+**PARTE B:**
 
-**![][image6]**
+![](../Lab4b/systick_vtor.png)
 
 Novamente, é possível perceber que o Systick está funcionando corretamente (3D08FF \= 3999999), que o valor pretendido de 5 foi preenchido no Control and Status Register e que o vetor de exceções não está na RAM. 
 
 Resultados
 
-![][image7]
+![](../Lab4b/tempo_execucao.png)
 
 Fazendo a comparação, percebe-se que a função mais rápida é a C \+ Tivaware, seguida pela Assembly e por último a mais lenta foi a C. A seguir uma amostra com os resultados para uma contagem de 100 x 4.000.000.
 
