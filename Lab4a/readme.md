@@ -11,8 +11,6 @@
 - [7. Projeto (design) da solução](#7-projeto-design-da-solução)
 - [8. Configuração do projeto na IDE (Keil uVision)](#8-configuração-do-projeto-na-ide-keil-uvision)
 - [9. Teste e depuração](#9-teste-e-depuração)
-  - [PARTE A](#parte-a)
-  - [PARTE B](#parte-b)
 
 ## **1 . Introdução**
 
