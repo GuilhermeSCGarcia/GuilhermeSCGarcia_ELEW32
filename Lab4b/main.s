@@ -28,14 +28,14 @@ mil_pulsos_assembly   PROC
 	LDR 	R6, =3999999
 	LDR 	R7, =0x00010005          
 	LDR 	R8, =0x05
+	
+	STR 	R6, [R2]                 ; programa o valor que vai começar a contagem
+	STR 	R8, [R1]                 ; clock do processador e enable no systick - 101
 
 loop_geral
 
-	STR 	R4, [R1]                 ; limpa o valor atual do csr
     STR     R5, [R0]                 ; liga o led
-	STR 	R6, [R2]                 ; programa o valor que vai começar a contagem
-	STR 	R4, [R3]                 ; limpa o valor atual 
-	STR 	R8, [R1]                 ; clock do processador e enable no systick - 101
+	STR 	R4, [R3]                 ; limpa o valor atual para começar a contagem
 	
 loop_aceso
 	LDR 	R9, [R1]
@@ -43,6 +43,7 @@ loop_aceso
 	BNE    loop_aceso
 	
 	STR     R4, [R0]                 ; apaga o led
+	STR 	R4, [R3]                 ; limpa o valor atual para começar a contagem de novo
 	
 loop_apagado
 	LDR 	R9, [R1]

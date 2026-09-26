@@ -119,22 +119,22 @@ void SysTick_Handler(void)
 
 void mil_pulsos_C()
 {
+		SYST_RVR = 3999999;             // define o tempo da contagem
+		SYST_CSR = 5;                   // clock do processador e enable no systick - 101
+	
 		int i;
 		for(i = 0; i < 1000; i++)
 		{
-			SYST_CSR = 0;                   // limpa o valor atual
 			
 			GPIO_PORTN_DATA_R = 2;          // liga o led
-			
-			SYST_RVR = 3999999;             // define o tempo da contagem
-			SYST_CVR = 0;                   // limpa o valor atual
-			SYST_CSR = 5;                   // clock do processador e enable no systick - 101
-			
+			SYST_CVR = 0;                   // limpa o valor atual para começar a contagem
+
 			while (SYST_CSR != 0x00010005)  // espera terminar a contagem
 			{
 			}
 			
 			GPIO_PORTN_DATA_R = 0;          // apagar o led
+			SYST_CVR = 0;                   // limpa o valor atual para começar a contagem de novo
 			
 			while (SYST_CSR != 0x00010005)  // espera terminar a contagem de novo
 			{
@@ -148,14 +148,15 @@ void mil_pulsos_tiva()
 		estado_led = true;
 		qtd_vezes = 0;
 	
+		MAP_SysTickPeriodSet(4000000);   // define o tempo da contagem
+			
+		MAP_SysTickIntEnable();          // habilita a interrupção
+		MAP_SysTickEnable();             // habilita a contagem
+	
 	  // conta 2000 porque ele gera uma interrupção para acender e uma pra apagar, 
 	  // então 2000 interrupções pra 1000 pulsos
 	  while(qtd_vezes < 2000)                  
 		{
-			MAP_SysTickPeriodSet(4000000);   // define o tempo da contagem
-			
-			MAP_SysTickIntEnable();          // habilita a interrupção
-			MAP_SysTickEnable();             // habilita a contagem
 			
 			if(estado_led)
 			{
