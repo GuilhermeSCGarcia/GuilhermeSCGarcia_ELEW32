@@ -74,7 +74,7 @@ O Systick é um periférico interno, um contador de 24 bits que tem reload e que
 
 **UART**
 
-A comunicação UART é feita pelas portas RX e TX, servindo como uma interface serial assíncrona para comunicação entre o microcontrolador e o computador.
+A comunicação UART é feita pelas portas RX e TX, servindo como uma interface serial assíncrona para comunicação entre o microcontrolador e o computador. A UART é configurada para transmissão e/ou recepção através dos bits TXE e RXE do registrador de controle da UART (UARTCTL).
 
 **Joystick: como é a conexão entre Cortex-M e o Joystick ?**
 
@@ -90,14 +90,14 @@ Assim como o botão do analógico Joystick, os LEDS RGB também funcionam como G
 
 Colocaremos na tabela a seguir o nome original da entrada, e onde ela está localizada nos pinos da Tiva:
 
-| Sinal na BoosterPack MKII | Conector / Pino Físico | Pino no Conector da Tiva | Sinal / Pino do Microcontrolador (TM4C1294) | Função do Sinal no Projeto |
-| :---- | :---- | :---- | :---- | :---- |
-| JOYSTICK, HOR(X) | Conector J1 (pino 2\) | Conector A1 (pino 2\) | PE4 (canal analógico AIN9) | Entrada Analógica Eixo X |
-| JOYSTICK, SELECT | Conector J1 (pino 5\) | Conector A1 (pino 5\) | PC6 (GPIO digital) | Entrada Digital Botão (Pull-Up) |
-| JOYSTICK, VER(Y) | Conector J3 (pino 26\) | Conector B1 (pino 6\) | PE3 (canal analógico AIN0) | Entrada Analógica Eixo Y |
-| RGB\_LED, RED | Conector J4 (pino 39\) | Conector C1 (pino 2\) | PF2 (GPIO digital / PWM) | Saída Digital LED Vermelho |
-| RGB\_LED, GRN | Conector J4 (pino 38\) | Conector C1 (pino 3\) | PF3 (GPIO digital / PWM) | Saída Digital LED Verde |
-| RGB\_LED, BLU | Conector J4 (pino 37\) | Conector C1 (pino 4\) | PG0 (GPIO digital / PWM) | Saída Digital LED Azul |
+| Sinal na BoosterPack MKII | Conector / Pino Físico | Sinal / Pino do TM4C1294 | Função do Sinal no Projeto |
+| :---- | :---- | :---- | :---- |
+| JOYSTICK, HOR(X) | Conector J1 (pino 2\) | PE4 (AIN9) | Entrada Analógica Eixo X |
+| JOYSTICK, SELECT | Conector J1 (pino 5\) | PC6 (GPIO) | Entrada Digital Botão (Pull-Up) |
+| JOYSTICK, VER(Y) | Conector J3 (pino 26\) | PE3 (AIN0) | Entrada Analógica Eixo Y |
+| RGB\_LED, RED | Conector J4 (pino 39\) | PF2 (GPIO) | Saída Digital LED Vermelho |
+| RGB\_LED, GRN | Conector J4 (pino 38\) | PF3 (GPIO) | Saída Digital LED Verde |
+| RGB\_LED, BLU | Conector J4 (pino 37\) | PG0 (GPIO) | Saída Digital LED Azul |
 
 **Quais pinos do processador são usados para cada interface e como devem ser configurados para correta operação dos periféricos em uso neste projeto ?** 
 
@@ -113,7 +113,7 @@ Para mandar um sinal digital nos leds RGB, precisamos configurar as portas F e G
 
 O diagrama de blocos abaixo representa a ligação da BoosterPack MKII com a Tiva:
 
-![][]
+![image6.png](image6.jpg)
 
 **Cycle Counter and Related Timers (CYCCNT):** 
 
@@ -240,7 +240,9 @@ Placa TM4C1294NCPDT em Device.
 
 Define de Preprocessor Symbols em C/C++ “rvmdk PART\_TM4C1294NCPDT TARGET\_IS\_TM4C129\_RA2” e os Include Paths para as pastas da Tivaware no computador.
 
-Stellaris ICDI em Debug. 
+Stellaris ICDI em Debug.
+
+No Lab A temos a inclusão da biblioteca grlib, já que foi usado como base o código exemplo do uso do display disponibilizado pelo professor
 
 ## **9\. Teste e depuração.**
 
@@ -248,9 +250,9 @@ Stellaris ICDI em Debug.
 
 **Systick:** O funcionamento correto Systick é evidenciado pela debug do keil, colocando um breakpoint no início da função main e conferindo os valores nos registradores de controle:
 
-![][image5]
+![image8.png](image8.png)
 
-Como mostra a imagem acima, temos exatamente $0x0001D4BF\ =\ 199999$, com um clock de 120MHz, que confirma a contagem para 1ms ($199999+1=\ 200000$), assim como os valores de flag em ENABLE, TICKINT e CLK SOURCE. Logo temos certeza que o Systick conta exatos 1ms, e com isso garantimos uma contagem segura de 200ms com variáveis de controle.
+Como mostra a imagem acima, temos exatamente 0x0001D4BF = 199999, com um clock de 120MHz, que confirma a contagem para 1ms 199999 + 1 = 200000, assim como os valores de flag em ENABLE, TICKINT e CLK SOURCE. Logo temos certeza que o Systick conta exatos 1ms, e com isso garantimos uma contagem segura de 200ms com variáveis de controle.
 
 Além disso, garantimos que o vetor de exceções não fique na memória RAM, mas sim na FLASH.
 
