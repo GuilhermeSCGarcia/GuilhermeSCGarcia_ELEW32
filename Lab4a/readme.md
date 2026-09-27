@@ -125,7 +125,7 @@ Utilizamos o clock de 120MHz por meio do PLL (Phase-Locked Loop) visto que essa 
 
 **LED1**
 
-O LED1 que já tinha sido utilizado em outros laboratórios estava como sempre conectado na porta N e no pino 0 e que sua lógica é positiva (1 para acesso e 0 para apagado). 
+O LED1 que já tinha sido utilizado em outros laboratórios estava como sempre conectado na porta N e no pino 1 e que sua lógica é positiva (1 para acesso e 0 para apagado). 
 
 **Systick Parte B** 
 
