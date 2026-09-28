@@ -152,37 +152,32 @@
         <Ww>
           <count>0</count>
           <WinNumber>1</WinNumber>
-          <ItemText>t_total_assembly,0x0A</ItemText>
+          <ItemText>clocks_assembly</ItemText>
         </Ww>
         <Ww>
           <count>1</count>
           <WinNumber>1</WinNumber>
-          <ItemText>t_total_c,0x0A</ItemText>
+          <ItemText>tempo_ms_assembly</ItemText>
         </Ww>
         <Ww>
           <count>2</count>
           <WinNumber>1</WinNumber>
-          <ItemText>t_total_tiva,0x0A</ItemText>
+          <ItemText>clocks_c</ItemText>
         </Ww>
         <Ww>
           <count>3</count>
           <WinNumber>1</WinNumber>
-          <ItemText>tempomSAssembly</ItemText>
+          <ItemText>tempo_ms_C</ItemText>
         </Ww>
         <Ww>
           <count>4</count>
           <WinNumber>1</WinNumber>
-          <ItemText>tempomSC</ItemText>
+          <ItemText>clocks_tiva</ItemText>
         </Ww>
         <Ww>
           <count>5</count>
           <WinNumber>1</WinNumber>
-          <ItemText>tempomSTiva</ItemText>
-        </Ww>
-        <Ww>
-          <count>6</count>
-          <WinNumber>1</WinNumber>
-          <ItemText>tempoDe1Clock</ItemText>
+          <ItemText>tempo_ms_tiva</ItemText>
         </Ww>
       </WatchWindow1>
       <Tracepoint>

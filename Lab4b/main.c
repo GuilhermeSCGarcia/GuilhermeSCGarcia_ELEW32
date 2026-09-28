@@ -63,16 +63,8 @@
 #define USER_LED1  GPIO_PIN_1
 
 #define DWT_CYCCNT  (*((volatile uint32_t *)0xE0001004))
-
-#define SYST_CSR  (*((volatile uint32_t *)0xE000E010))
-	
-#define SYST_RVR  (*((volatile uint32_t *)0xE000E014))
-	
-#define SYST_CVR  (*((volatile uint32_t *)0xE000E018))
 	
 #define GPIO_PORTN_DATA_R (*((volatile uint32_t *)0x40064008))
-	
-#define DWT_CYCCNT  (*((volatile uint32_t *)0xE0001004))
 	
 extern void mil_pulsos_assembly();
 
@@ -86,10 +78,6 @@ extern void DWTinit();
 
 uint32_t g_ui32SysClock;
 
-volatile bool estado_led;
-
-volatile uint32_t qtd_vezes;
-
 
 /*------------------------------------------------------------------------------
  *
@@ -97,31 +85,24 @@ volatile uint32_t qtd_vezes;
  *
  *------------------------------------------------------------------------------*/
 	
-uint32_t t_inicio;
+uint32_t inicio;
 	
-uint32_t t_fim;
+uint32_t fim;
 	
-uint32_t t_total_assembly;
-uint32_t t_total_c;
-uint32_t t_total_tiva;
+uint32_t clocks_assembly;
+uint32_t clocks_c;
+uint32_t clocks_tiva;
 
-double tempoDe1msClock;
-double tempomSAssembly;
-double tempomSC;
-double tempomSTiva;
+double cte_clock_pra_ms;
+double tempo_ms_assembly;
+double tempo_ms_c;
+double tempo_ms_tiva;
 
 /*------------------------------------------------------------------------------
  *
  *      Functions
  *
  *------------------------------------------------------------------------------*/
-
-void SysTick_Handler(void) 
-{
-		estado_led = !(estado_led);
-	  qtd_vezes++;
-}
-
 
 void mil_pulsos_C()
 {	
@@ -130,7 +111,7 @@ void mil_pulsos_C()
 		{
 			
 			GPIO_PORTN_DATA_R = 2;          // liga o led	
-			GPIO_PORTN_DATA_R = 0;          // apagar o led	
+			GPIO_PORTN_DATA_R = 0;          // apaga o led	
 			
 		}
 }
@@ -142,10 +123,8 @@ void mil_pulsos_tiva()
 		{
 			
 				MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), (USER_LED1));   // acende o led
-
 				MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0);             // apaga o led
-		}
-			
+		}			
 }
 
 /**
@@ -171,27 +150,29 @@ int main(void)
     
     // configura a porta pro LED como saída
     MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1));
-		// faz o calculo do tempo de um clock
-		tempoDe1msClock = 1.0/120000;
+		
+		// faz o cálculo do tempo de um clock
+		cte_clock_pra_ms = 1.0/120000;
+		
 		DWTinit();
 
-		t_inicio = DWT_CYCCNT;
+		inicio = DWT_CYCCNT;
 		mil_pulsos_assembly();
-		t_fim = DWT_CYCCNT;
-		t_total_assembly = t_fim - t_inicio;
-		tempomSAssembly = t_total_assembly * tempoDe1msClock;
+		fim = DWT_CYCCNT;
+		clocks_assembly = fim - inicio;
+		tempo_ms_assembly = clocks_assembly * cte_clock_pra_ms;
 
-		t_inicio = DWT_CYCCNT;		
+		inicio = DWT_CYCCNT;		
 		mil_pulsos_C();
-		t_fim = DWT_CYCCNT;
-		t_total_c = t_fim - t_inicio;
-		tempomSC = t_total_c * tempoDe1msClock;
+		fim = DWT_CYCCNT;
+		clocks_c = fim - inicio;
+		tempo_ms_c = clocks_c * cte_clock_pra_ms;
 		
-		t_inicio = DWT_CYCCNT;	
+		inicio = DWT_CYCCNT;	
 		mil_pulsos_tiva();
-		t_fim = DWT_CYCCNT;
-		t_total_tiva = t_fim - t_inicio;
-		tempomSTiva = t_total_tiva * tempoDe1msClock;
+		fim = DWT_CYCCNT;
+		clocks_tiva = fim - inicio;
+		tempo_ms_tiva = clocks_tiva * cte_clock_pra_ms;
 		
 		
 		

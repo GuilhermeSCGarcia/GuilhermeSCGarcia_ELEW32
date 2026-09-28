@@ -7,10 +7,6 @@
 	EXPORT mil_pulsos_assembly     
 
 GPIO_PORTN_DATA_R  EQU 0x40064008    ; Registrador de Dados da Porta N pro pino 1 (LED1)
-		
-SYST_CSR           EQU 0xE000E010    ; Control and Status Register
-SYST_RVR           EQU 0xE000E014    ; Reload Value Register
-SYST_CVR           EQU 0xE000E018    ; Current Value Register
 
 mil_pulsos_assembly   PROC
 	
@@ -26,10 +22,9 @@ mil_pulsos_assembly   PROC
 loop_geral
 
     STR     R5, [R0]                 ; liga o led
-	
 	STR     R4, [R0]                 ; apaga o led
 	
-	ADD 	R10, R10, #1
+	ADD 	R10, R10, #1             ; i++
 	CMP 	R10, R11
 	BLO 	loop_geral
 	
