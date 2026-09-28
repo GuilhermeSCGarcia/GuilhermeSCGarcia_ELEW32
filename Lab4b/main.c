@@ -90,6 +90,7 @@ volatile bool estado_led;
 
 volatile uint32_t qtd_vezes;
 
+
 /*------------------------------------------------------------------------------
  *
  *      File scope vars
@@ -103,6 +104,11 @@ uint32_t t_fim;
 uint32_t t_total_assembly;
 uint32_t t_total_c;
 uint32_t t_total_tiva;
+
+double tempoDe1msClock;
+double tempomSAssembly;
+double tempomSC;
+double tempomSTiva;
 
 /*------------------------------------------------------------------------------
  *
@@ -118,56 +124,28 @@ void SysTick_Handler(void)
 
 
 void mil_pulsos_C()
-{
-		SYST_RVR = 3999999;             // define o tempo da contagem
-		SYST_CSR = 5;                   // clock do processador e enable no systick - 101
-	
+{	
 		int i;
 		for(i = 0; i < 1000; i++)
 		{
 			
-			GPIO_PORTN_DATA_R = 2;          // liga o led
-			SYST_CVR = 0;                   // limpa o valor atual para começar a contagem
-
-			while (SYST_CSR != 0x00010005)  // espera terminar a contagem
-			{
-			}
-			
-			GPIO_PORTN_DATA_R = 0;          // apagar o led
-			SYST_CVR = 0;                   // limpa o valor atual para começar a contagem de novo
-			
-			while (SYST_CSR != 0x00010005)  // espera terminar a contagem de novo
-			{
-			}
+			GPIO_PORTN_DATA_R = 2;          // liga o led	
+			GPIO_PORTN_DATA_R = 0;          // apagar o led	
 			
 		}
 }
 
 void mil_pulsos_tiva()
 {
-		estado_led = true;
-		qtd_vezes = 0;
-	
-		MAP_SysTickPeriodSet(4000000);   // define o tempo da contagem
-			
-		MAP_SysTickIntEnable();          // habilita a interrupção
-		MAP_SysTickEnable();             // habilita a contagem
-	
-	  // conta 2000 porque ele gera uma interrupção para acender e uma pra apagar, 
-	  // então 2000 interrupções pra 1000 pulsos
-	  while(qtd_vezes < 2000)                  
+		int i;
+	  for(i = 0; i < 1000; i++)                 
 		{
 			
-			if(estado_led)
-			{
 				MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), (USER_LED1));   // acende o led
-			}
-			else
-			{
+
 				MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0);             // apaga o led
-			}
-			
 		}
+			
 }
 
 /**
@@ -180,6 +158,8 @@ void mil_pulsos_tiva()
  
 int main(void)
 {
+	
+		
     // Run from the PLL at 120 MHz.
     g_ui32SysClock = SysCtlClockFreqSet((SYSCTL_XTAL_25MHZ | SYSCTL_OSC_MAIN | SYSCTL_USE_PLL | SYSCTL_CFG_VCO_240), 120000000);
 
@@ -191,23 +171,27 @@ int main(void)
     
     // configura a porta pro LED como saída
     MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1));
-		
+		// faz o calculo do tempo de um clock
+		tempoDe1msClock = 1.0/120000;
 		DWTinit();
 
 		t_inicio = DWT_CYCCNT;
 		mil_pulsos_assembly();
 		t_fim = DWT_CYCCNT;
 		t_total_assembly = t_fim - t_inicio;
+		tempomSAssembly = t_total_assembly * tempoDe1msClock;
 
 		t_inicio = DWT_CYCCNT;		
 		mil_pulsos_C();
 		t_fim = DWT_CYCCNT;
 		t_total_c = t_fim - t_inicio;
+		tempomSC = t_total_c * tempoDe1msClock;
 		
 		t_inicio = DWT_CYCCNT;	
 		mil_pulsos_tiva();
 		t_fim = DWT_CYCCNT;
 		t_total_tiva = t_fim - t_inicio;
+		tempomSTiva = t_total_tiva * tempoDe1msClock;
 		
 		
 		
