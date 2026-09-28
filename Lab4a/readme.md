@@ -125,7 +125,7 @@ Utilizamos o clock de 120MHz por meio do PLL (Phase-Locked Loop) visto que essa 
 
 **LED1**
 
-O LED1 que já tinha sido utilizado em outros laboratórios estava como sempre conectado na porta N e no pino 0 e que sua lógica é positiva (1 para acesso e 0 para apagado). 
+O LED1 que já tinha sido utilizado em outros laboratórios estava como sempre conectado na porta N e no pino 1 e que sua lógica é positiva (1 para acesso e 0 para apagado). 
 
 **Systick Parte B** 
 
@@ -252,7 +252,7 @@ No Lab A temos a inclusão da biblioteca grlib, já que foi usado como base o c�
 
 ![image8.png](image8.png)
 
-Como mostra a imagem acima, temos exatamente 0x0001D4BF = 199999, com um clock de 120MHz, que confirma a contagem para 1ms 199999 + 1 = 200000, assim como os valores de flag em ENABLE, TICKINT e CLK SOURCE. Logo temos certeza que o Systick conta exatos 1ms, e com isso garantimos uma contagem segura de 200ms com variáveis de controle.
+Como mostra a imagem acima, temos exatamente 0x0001D4BF = 119999, com um clock de 120MHz, que confirma a contagem para 1ms 119999 + 1 = 120000, assim como os valores de flag em ENABLE, TICKINT e CLK SOURCE. Logo temos certeza que o Systick conta exatos 1ms, e com isso garantimos uma contagem segura de 200ms com variáveis de controle.
 
 Além disso, garantimos que o vetor de exceções não fique na memória RAM, mas sim na FLASH.
 
