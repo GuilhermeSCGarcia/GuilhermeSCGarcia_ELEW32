@@ -1,22 +1,20 @@
 # Relatório Lab5a
 
-\#\# Sumário
+## Sumário
 
-\- \[1. Introdução\](\#1-introdução)  
-\- \[2. Planejamento das fases do processo de desenvolvimento\](\#2-planejamento-das-fases-do-processo-de-desenvolvimento)  
-\- \[3. Definição do problema a ser resolvido\](\#3-definição-do-problema-a-ser-resolvido)  
-\- \[4. Especificação da solução\](\#4-especificação-da-solução)  
-\- \[5. Estudo da plataforma de HW (placa Tiva e seu processador)\](\#5-estudo-da-plataforma-de-hw)  
-\- \[6. Estudo da plataforma de SW\](\#6-estudo-da-plataforma-de-sw)  
-\- \[7. Projeto (design) da solução\](\#7-projeto-design-da-solução)  
-\- \[8. Configuração do projeto na IDE (Keil uVision)\](\#8-configuração-do-projeto-na-ide-keil-uvision)  
-\- \[9. Teste e depuração\](\#9-teste-e-depuração)
+- [1. Introdução](#1-introdução)  
+- [2. Planejamento das fases do processo de desenvolvimento](#2-planejamento-das-fases-de-desenvolvimento)  
+- [3. Definição do problema a ser resolvido](#3-definição-do-problema-a-ser-resolvido)  
+- [4. Estudo da plataforma de HW (placa Tiva e seu processador)](#5-estudo-da-plataforma-de-hardware)  
+- [5. Estudo da plataforma de SW](#6-estudo-da-plataforma-de-software)
+- [6. Projeto (design) da solução](#6-projeto-design-da-solução)
+- [7. Configuração do projeto na IDE (Keil uVision)](#8-configuração-do-projeto-na-ide)  
 
-## Introdução 
+## 1\. Introdução 
 
 Este relatório se refere ao Laboratório 5a da disciplina de Sistemas Embarcados. O objetivo desse laboratório é estudar o arquivo demo\_threadx.c. do projeto exemplo do ThreadX com a intenção de obter familiaridade com a utilização do ThreadX. 
 
-## Planejamento das fases de desenvolvimento
+## 2\. Planejamento das fases de desenvolvimento
 
 1. Clonar o repositório [https\://github.com/eclipse-threadx/threadx](https://github.com/eclipse-threadx/threadx).  
 2. Arrumar as configurações.  
@@ -27,15 +25,15 @@ Este relatório se refere ao Laboratório 5a da disciplina de Sistemas Embarcado
 7. Fazer o diagrama do projeto.   
 8. Descrever o processo de inicialização. 
 
-## Definição do problema a ser resolvido
+## 3\. Definição do problema a ser resolvido
 
 O problema a ser resolvido nesse laboratório é entender o ThreadX e como utilizar suas principais funções. 
 
-## Estudo da plataforma de HW 
+## 4\. Estudo da plataforma de Hardware 
 
-Foi utilizada a função SysCtlClockFreqSet() para inicializar o clock em 120 MHz. 
+Foi utilizada a função SysCtlClockFreqSet() para inicializar o clock em 120 MHz por meio do PLL (Phase-Locked Loop). 
 
-## Estudo da plataforma de Software 
+## 5\. Estudo da plataforma de Software
 
 As funções do ThreadX utilizadas no arquivo estudado foram : 
 
@@ -167,7 +165,9 @@ Tenta obter a propriedade exclusiva do mutex especificado.
 UINT tx\_mutex\_put(TX\_MUTEX \*mutex\_ptr);  
 Devolve a propriedade exclusiva do mutex diminuindo a contagem de propriedade do mutex especificado. 
 
-## Projeto (design) da solução
+## 6.\ Projeto (design) da solução
+
+Tabela 1
 
 | Thread Name | entry fuction | stack size | priority | auto start | time slicing |
 | :---- | :---- | :---- | :---- | :---- | :---- |
@@ -192,7 +192,7 @@ Tabela 2
 | event flags 0  | event\_flags\_0 | 40 | 0 | .bss/- |
 | mutex 0  | mutex\_0 | 52 | 0 | .bss/- |
 
-Diagrama
+![Images/diagrama.png](Images/diagrama.png)
 
 **PROCESSO DE INICIALIZAÇÃO**
 
@@ -230,7 +230,7 @@ São executados os seguintes passos para inicialização do kernel:
 9\. O programa passa por macros antes da execução do escalonamento.  
 10\. É executada a função \_tx\_thread\_schedule(), o  loop de agendamento de threads. Aqui as interrupções são habilitadas novamente e o sistema começa a funcionar, executando a thread de maior prioridade (thread\_0).
 
-## Configuração do projeto na IDE
+## 7\. Configuração do projeto na IDE
 
 Placa TM4C1294NCPDT em Device.  
 “Use default compiler version 6” em Target.  
