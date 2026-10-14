@@ -165,11 +165,11 @@ Tenta obter a propriedade exclusiva do mutex especificado.
 UINT tx\_mutex\_put(TX\_MUTEX \*mutex\_ptr);  
 Devolve a propriedade exclusiva do mutex diminuindo a contagem de propriedade do mutex especificado. 
 
-## 6.\ Projeto (design) da solução
+## 6\. Projeto (design) da solução
 
 Tabela 1
 
-| Thread Name | entry fuction | stack size | priority | auto start | time slicing |
+| Thread Name | Entry fuction | Stack size | Priority | Auto start | Time slicing |
 | :---- | :---- | :---- | :---- | :---- | :---- |
 | thread 0 | thread\_0\_entry | 1024 | 1 | sim | não |
 | thread 1 | thread\_1\_entry | 1024 | 16 | sim | sim(4) |
@@ -182,7 +182,7 @@ Tabela 1
 
 Tabela 2
 
-| Name | control structure | Size of control struct | Size of additional data | Where in memory is the control struct and additional data stored? |
+| Name | Control structure | Size of control struct | Size of additional data | Where in memory is the control struct and additional data stored? |
 | :---- | :---- | :---- | :---- | :---- |
 | byte pool 0 | byte\_pool\_0 | 52 | 9120 | .bss/.bss |
 | block pool 0 | block\_pool\_0 | 48 | 100 | .bss/ThreadX\_pool |
