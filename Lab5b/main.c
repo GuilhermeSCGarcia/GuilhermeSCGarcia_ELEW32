@@ -16,8 +16,11 @@
 // DR changes: file inclusions
 #include "TM4C129.h"				//also has declaration of SystemCoreClock
 #include "driverlib/sysctl.h"		//SysCtlClockFreqSet
+#include "driverlib/rom_map.h" //botão
+#include "driverlib/gpio.h" //gpio
+#include "inc/hw_memmap.h" //hardware
 
-
+#define USER_LED1  GPIO_PIN_1
 #define DEMO_STACK_SIZE         1024
 #define DEMO_BYTE_POOL_SIZE     9120
 #define DEMO_BLOCK_POOL_SIZE    100
@@ -83,6 +86,16 @@ int main()
 																					SYSCTL_USE_PLL |
 																					SYSCTL_CFG_VCO_240), 120000000);
 																			 
+	
+		// Enable e espera que a porta esteja pronta para acesso
+    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPION);
+    while(!SysCtlPeripheralReady(SYSCTL_PERIPH_GPION))
+    {
+    }
+    
+    // Configura a porta pro LED
+    MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1));
+	
 	
     /* Enter the ThreadX kernel.  */
     tx_kernel_enter();
@@ -210,19 +223,24 @@ UINT    status;
     /* This thread simply sits in while-forever-sleep loop.  */
     while(1)
     {
+			
+					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), USER_LED1); //acende o led
+					tx_thread_sleep(100); //espera 1 segundo
+					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0x0); //apaga o led
+					tx_thread_sleep(100); //espera  1 segundo
 
-        /* Increment the thread counter.  */
-        thread_0_counter++;
+//        /* Increment the thread counter.  */
+//        thread_0_counter++;
 
-        /* Sleep for 10 ticks.  */
-        tx_thread_sleep(10);
+//        /* Sleep for 10 ticks.  */
+//        tx_thread_sleep(10);
 
-        /* Set event flag 0 to wakeup thread 5.  */
-        status =  tx_event_flags_set(&event_flags_0, 0x1, TX_OR);
+//        /* Set event flag 0 to wakeup thread 5.  */
+//        status =  tx_event_flags_set(&event_flags_0, 0x1, TX_OR);
 
-        /* Check status.  */
-        if (status != TX_SUCCESS)
-            break;
+//        /* Check status.  */
+//        if (status != TX_SUCCESS)
+//            break;
     }
 }
 
