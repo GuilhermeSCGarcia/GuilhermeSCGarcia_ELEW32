@@ -105,10 +105,10 @@ UINT    status;
     /* This thread simply sits in while-forever-sleep loop.  */
     while(1)
     {
-					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), USER_LED1); //acende o led
-					tx_thread_sleep(100); //espera 1 segundo
 					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0x0); //apaga o led
 					tx_thread_sleep(100); //espera  1 segundo
+					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), USER_LED1); //acende o led
+					tx_thread_sleep(100); //espera 1 segundo
 
     }
 }
