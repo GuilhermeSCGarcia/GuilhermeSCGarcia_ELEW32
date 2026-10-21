@@ -20,19 +20,46 @@
 #include "driverlib/gpio.h" //gpio
 #include "inc/hw_memmap.h" //hardware
 
-#define USER_LED1  GPIO_PIN_1
+#define USER_LED1  GPIO_PIN_1 //LED D0
+#define USER_LED2  GPIO_PIN_0 //LED D1
+#define USER_LED3  GPIO_PIN_4 //LED D2
+
+#define DWT_CYCCNT  (*((volatile uint32_t *)0xE0001004)) //Endereço do registrador que conta clocks
+	
 #define DEMO_STACK_SIZE         1024
 #define DEMO_BYTE_POOL_SIZE     9120
 
+
+//Prioridade das Threads
+#define THREAD_1_PRIORITY 1
+#define THREAD_2_PRIORITY 1  
+#define THREAD_3_PRIORITY 1 
+
+
+
+/* Funções declaradas*/
+
+void blink_led(uint8_t led, uint32_t repetitions);
+
 /* Define the ThreadX object control blocks...  */
 
-TX_THREAD               thread_0;
+TX_THREAD               thread_1;
+TX_THREAD               thread_2;
+TX_THREAD               thread_3;
 TX_BYTE_POOL            byte_pool_0;
 UCHAR                   memory_area[DEMO_BYTE_POOL_SIZE];
 
 /* Define thread prototypes.  */
 
-void    thread_0_entry(ULONG thread_input);
+void    thread_1_entry(ULONG thread_input);
+void 		thread_2_entry(ULONG thread_input);
+void 		thread_3_entry(ULONG thread_input);
+
+//Variaveis para calcular tempo de iteração do loop da função blink_led
+int32_t total;
+uint32_t t_inicial;
+uint32_t t_final;
+
 
 /* Define main entry point.  */
 
@@ -58,7 +85,16 @@ int main()
     }
     
     // Configura a porta pro LED
-    MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1));
+    MAP_GPIOPinTypeGPIOOutput(GPIO_PORTN_BASE, (USER_LED1 | USER_LED2));
+		
+		// Enable e espera que a porta esteja pronta para acesso
+    MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOF);
+    while(!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOF))
+    {
+    }
+    
+    // Configura a porta pro LED
+    MAP_GPIOPinTypeGPIOOutput(GPIO_PORTF_BASE, (USER_LED3));
 	
 	
     /* Enter the ThreadX kernel.  */
@@ -84,19 +120,59 @@ void    tx_application_define(void *first_unused_memory)
     tx_byte_allocate(&byte_pool_0, (VOID **) &pointer, DEMO_STACK_SIZE, TX_NO_WAIT);
 
     /* Create the main thread.  */
-    tx_thread_create(&thread_0, "thread 0", thread_0_entry, 0,  
+    tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0,  
             pointer, DEMO_STACK_SIZE, 
-            1, 1, TX_NO_TIME_SLICE, TX_AUTO_START);
+            THREAD_1_PRIORITY , THREAD_1_PRIORITY, 5, TX_AUTO_START);
+	
+  /* Allocate the stack for thread 1.  */
+  tx_byte_allocate(&byte_pool_0, (VOID **)&pointer, DEMO_STACK_SIZE,
+                   TX_NO_WAIT);
 
-    /* Release the block back to the pool.  */
-    tx_block_release(pointer);
+
+  tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, pointer,
+                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, 5, TX_AUTO_START);
+
+  /* Allocate the stack for thread 2.  */
+  tx_byte_allocate(&byte_pool_0, (VOID **)&pointer, DEMO_STACK_SIZE,
+                   TX_NO_WAIT);
+
+  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, pointer,
+                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, 5, TX_AUTO_START);
+
+}
+
+
+
+
+/* Função para acender o botão, 
+Cada iteração dura aproximadamente 250 ns
+
+Calculado através do registrador DWT_CYCCNT, fazendo a diferenca entre o tempo antes da função executar e depois, com as variaveis a,b e total
+
+*/
+
+void blink_led(uint8_t led, uint32_t repetitions)
+{
+	for(uint32_t i = 0; i<repetitions; i++)
+	{
+			if(led == USER_LED1 | led == USER_LED2)
+			{
+				GPIOPinWrite(GPIO_PORTN_BASE,led,led);
+			}
+			else if(led == USER_LED3)
+			{
+				GPIOPinWrite(GPIO_PORTF_BASE,led,led);
+			}
+				GPIOPinWrite(GPIO_PORTN_BASE,USER_LED1 | USER_LED2 ,0x0);
+				GPIOPinWrite(GPIO_PORTF_BASE,USER_LED3,0x0);
+	}
 }
 
 
 
 /* Define the test threads.  */
 
-void    thread_0_entry(ULONG thread_input)
+void    thread_1_entry(ULONG thread_input)
 {
 
 UINT    status;
@@ -105,10 +181,38 @@ UINT    status;
     /* This thread simply sits in while-forever-sleep loop.  */
     while(1)
     {
-					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), 0x0); //apaga o led
-					tx_thread_sleep(100); //espera  1 segundo
-					MAP_GPIOPinWrite(GPIO_PORTN_BASE, (USER_LED1), USER_LED1); //acende o led
-					tx_thread_sleep(100); //espera 1 segundo
-
+			blink_led(USER_LED1,1200000);
+			tx_thread_sleep(70);
     }
 }
+
+void thread_2_entry(ULONG thread_input) {
+
+UINT status;
+	
+	
+	  while(1)
+    {
+			blink_led(USER_LED2,2000000);
+			tx_thread_sleep(100);
+    }
+
+		
+		
+}
+
+void thread_3_entry(ULONG thread_input) {
+
+UINT status;
+	
+	
+	
+	  while(1)
+    {
+			blink_led(USER_LED3,3200000);
+			tx_thread_sleep(320);
+    }
+		
+		
+
+  }
