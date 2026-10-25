@@ -29,27 +29,28 @@
           *)0xE0001004)) // Endere�o do registrador que conta clocks
 
 #define DEMO_STACK_SIZE 1024
-#define DEMO_BYTE_POOL_SIZE 9120
 
 // Prioridade das Threads
-#define THREAD_1_PRIORITY 1
-#define THREAD_2_PRIORITY 1
-#define THREAD_3_PRIORITY 1
+#define THREAD_1_PRIORITY 1 //prioridade alta (menor)
+#define THREAD_2_PRIORITY 2 //prioridade média (um pouco maior)
+#define THREAD_3_PRIORITY 3 //prioridade baixa (maior)
 
 /* Fun��es declaradas*/
 
 void blink_led(uint8_t led, uint32_t repetitions);
 
 /* Define the ThreadX object control blocks...  */
-
 TX_THREAD thread_1;
 TX_THREAD thread_2;
 TX_THREAD thread_3;
-TX_BYTE_POOL byte_pool_0;
-UCHAR memory_area[DEMO_BYTE_POOL_SIZE];
+TX_MUTEX  mutex_0;
+
+/* Pilhas estáticas */
+UCHAR thread_1_stack[DEMO_STACK_SIZE];
+UCHAR thread_2_stack[DEMO_STACK_SIZE];
+UCHAR thread_3_stack[DEMO_STACK_SIZE];
 
 /* Define thread prototypes.  */
-
 void thread_1_entry(ULONG thread_input);
 void thread_2_entry(ULONG thread_input);
 void thread_3_entry(ULONG thread_input);
@@ -96,78 +97,102 @@ int main() {
 
 void tx_application_define(void *first_unused_memory) {
 
-  CHAR *pointer = TX_NULL;
-
-  /* Create a byte memory pool from which to allocate the thread stacks.  */
-  tx_byte_pool_create(&byte_pool_0, "byte pool 0", memory_area,
-                      DEMO_BYTE_POOL_SIZE);
-
-  /* Put system definition stuff in here, e.g. thread creates and other assorted
-     create information.  */
-
-  /* Allocate the stack for thread 1.  */
-  tx_byte_allocate(&byte_pool_0, (VOID **)&pointer, DEMO_STACK_SIZE,
-                   TX_NO_WAIT);
-
-  /* Create the main thread.  */
-  tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, pointer,
+	// THREAD 1
+	/*tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, pointer,                       //a
                    DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, 5,
-                   TX_AUTO_START);
+                   TX_AUTO_START); */
+	/*tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, pointer,                       //b
+                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, 0, TX_NO_TIME_SLICE,
+                   TX_AUTO_START); */
+   tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,
+                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, TX_NO_TIME_SLICE,   //c, d e e
+                   TX_AUTO_START); 
 
-  /* Allocate the stack for thread 2.  */
-  tx_byte_allocate(&byte_pool_0, (VOID **)&pointer, DEMO_STACK_SIZE,
-                   TX_NO_WAIT);
-
-  tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, pointer,
+	// THREAD 2					 
+  /*tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, pointer,                      //a
                    DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, 5,
+                   TX_AUTO_START);*/
+	/*tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, pointer,
+                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, 0, TX_NO_TIME_SLICE,                  //b
+                   TX_AUTO_START);*/
+  tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,
+                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, TX_NO_TIME_SLICE,  //c, d e e
                    TX_AUTO_START);
 
-  /* Allocate the stack for thread 3.  */
-  tx_byte_allocate(&byte_pool_0, (VOID **)&pointer, DEMO_STACK_SIZE,
-                   TX_NO_WAIT);
-
-  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, pointer,
+	// THREAD 3
+  /*tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, pointer,                      //a
                    DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, 5,
+                   TX_AUTO_START);*/
+  /*tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, pointer,                      //b
+                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, 0, TX_NO_TIME_SLICE,
+                   TX_AUTO_START);*/
+  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,
+                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, TX_NO_TIME_SLICE,  //c, d e e
                    TX_AUTO_START);
+				
+	//tx_mutex_create(&mutex_0, "mutex 0", TX_NO_INHERIT);	  //d			
+	tx_mutex_create(&mutex_0, "mutex 0", TX_INHERIT);       //e
 }
 
 /* Função para acender o led,
-Cada iteração dura aproximadamente 416 ns (50 ciclos x 8,333 ns para cada um loop  de execução)
-A quantidade de loop foi calculada executando 10000000 de loops e dividino pelo valor registrado DWT_CYCCNT, que deu 50005281 ciclos.
+Cada iteração dura aproximadamente 416 ns (50 ciclos x 8,333 ns para um loop de execução).
+A quantidade de ciclos foi calculada executando 10.000.000 repetições do loop e dividino pelo valor registrado DWT_CYCCNT, que deu 50.005.281 ciclos.
+50.005.281 ciclos para 10.000.00 repetições -> 50 ciclos para 1 repetição.
 
 Calculado através do registrador DWT_CYCCNT, fazendo a diferenca entre o tempo
-antes da função executar e depois, com as variaveis t_inicio,t_final e t_total
+antes da função executar e depois, com as variaveis t_inicio,t_final e t_total.
 
 */
 
-void blink_led(uint8_t led, uint32_t repetitions) {
-  for (uint32_t i = 0; i < repetitions; i++) {
-    if (led == USER_LED1 || led == USER_LED2) {
-			GPIOPinWrite(GPIO_PORTF_BASE, USER_LED3, 0x0);
-      GPIOPinWrite(GPIO_PORTN_BASE, USER_LED1 | USER_LED2, led);
-    } else if (led == USER_LED3) {
-      GPIOPinWrite(GPIO_PORTN_BASE, USER_LED1 | USER_LED2, 0x0);
-      GPIOPinWrite(GPIO_PORTF_BASE, USER_LED3, led);
+void blink_led(uint8_t led, uint32_t repetitions) 
+{
+  for (uint32_t i = 0; i < repetitions; i++) 
+	{
+    if (led == USER_LED1 || led == USER_LED2) 
+		{
+			GPIOPinWrite(GPIO_PORTF_BASE, USER_LED3, 0x0);              //apaga o led 3
+      GPIOPinWrite(GPIO_PORTN_BASE, USER_LED1 | USER_LED2, led);  //acende ou o led1 ou o led2 dependendo da entrada
+    } 
+		else if (led == USER_LED3) 
+		{
+      GPIOPinWrite(GPIO_PORTN_BASE, USER_LED1 | USER_LED2, 0x0);  //apaga o led 1 e o led 2
+      GPIOPinWrite(GPIO_PORTF_BASE, USER_LED3, led);              //acende o led 3
     }
-    GPIOPinWrite(GPIO_PORTN_BASE, USER_LED1 | USER_LED2, 0x0);
-    GPIOPinWrite(GPIO_PORTF_BASE, USER_LED3, 0x0);
+		
+    GPIOPinWrite(GPIO_PORTN_BASE, USER_LED1 | USER_LED2, 0x0);    //apaga o led 1 e o led 2
+    GPIOPinWrite(GPIO_PORTF_BASE, USER_LED3, 0x0);                //apaga o led 3 
   }
 }
-
-/* Define the test threads.  */
 
 /* Seguindo a tabela no lab e fazendo uma regra de 3: (300e-3 / 416.67e-9) = 720.000 repetições */
 void thread_1_entry(ULONG thread_input) 
 {
   UINT status;
+	
   while (1) 
 	{
+		/* tenta pegar o mutex */
+		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+	
+    /* Check status.  */
+		if (status != TX_SUCCESS)
+			break;
+	
 		t_inicial = DWT_CYCCNT;
-    blink_led(USER_LED1, 720000);
-    //tx_thread_sleep(70);
+    //blink_led(USER_LED1, 7200000); // 720.000 repetições para 300 ms (a, b e c)
+		
+		blink_led(USER_LED1, 3600000);   // executa metade
+		status = tx_mutex_put(&mutex_0); //libera o mutex
+    /* Check status.  */
+    if (status != TX_SUCCESS)
+      break;
+		blink_led(USER_LED1, 3600000);   // executa a outra metade
+		
+    tx_thread_sleep(700);          // 1 tick -> 10 ms portanto 70 ticks -> 700 ms
 		t_final = DWT_CYCCNT;
 		t_total = t_final - t_inicial;
   }
+	                                // total = 1000 ms = 1 s
 }
 
 
@@ -178,9 +203,9 @@ void thread_2_entry(ULONG thread_input)
 
   while (1) 
 	{
-    blink_led(USER_LED2, 1200000);
-    tx_thread_sleep(100);
-  }
+    blink_led(USER_LED2, 12000000); // 1.200.000 repetições para 500 ms
+    tx_thread_sleep(1000);          // 1000 ms
+  }																 // total = 1500 ms = 1,5 s
 }
 
 
@@ -191,9 +216,22 @@ void thread_3_entry(ULONG thread_input)
 
   while (1) 
 	{
-    blink_led(USER_LED3, 1920000);
-    tx_thread_sleep(320);
-  }
+		/* tenta pegar o mutex */
+		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+		
+		/* Check status.  */
+		if (status != TX_SUCCESS)
+			break;
+		
+    //blink_led(USER_LED3, 19200000);  // 1.920.000 repetições para 800 ms (a, b e c)
+		
+		blink_led(USER_LED3, 9600000);    // executa metade
+		status = tx_mutex_put(&mutex_0); //libera o mutex
+    /* Check status.  */
+    if (status != TX_SUCCESS)
+      break;
+		blink_led(USER_LED3, 9600000);    // executa a outra metade
+		
+    tx_thread_sleep(3200);            // 3200 ms
+  }                                  // total = 4000 ms = 4 s
 }
-
-
