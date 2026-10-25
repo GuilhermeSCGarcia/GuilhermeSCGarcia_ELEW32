@@ -398,31 +398,31 @@ main.c(21): warning: In file included from...
 C:/Users/guiga/AppData/Local/Arm/Packs/ARM/CMSIS/6.3.0/CMSIS/Core/Include\core_cm4.h(1553): note: previous definition is here
  1553 | #define TPIU_BASE           (0xE0040000UL)                            /*!< TPIU Base Address */
       |         ^
-main.c(102): warning: unused parameter 'first_unused_memory' [-Wunused-parameter]
-  102 | void    tx_application_define(void *first_unused_memory)
-      |                                     ^
-main.c(168): warning: unused variable 'status' [-Wunused-variable]
-  168 | UINT    status;
-      |         ^~~~~~
-main.c(165): warning: unused parameter 'thread_input' [-Wunused-parameter]
-  165 | void    thread_1_entry(ULONG thread_input)
-      |                              ^
-main.c(184): warning: unused variable 'status' [-Wunused-variable]
-  184 | UINT status;
-      |      ^~~~~~
-main.c(182): warning: unused parameter 'thread_input' [-Wunused-parameter]
-  182 | void thread_2_entry(ULONG thread_input) {
+main.c(98): warning: unused parameter 'first_unused_memory' [-Wunused-parameter]
+   98 | void tx_application_define(void *first_unused_memory) {
+      |                                  ^
+main.c(162): warning: unused variable 'status' [-Wunused-variable]
+  162 |   UINT status;
+      |        ^~~~~~
+main.c(161): warning: unused parameter 'thread_input' [-Wunused-parameter]
+  161 | void thread_1_entry(ULONG thread_input) {
       |                           ^
-main.c(199): warning: unused variable 'status' [-Wunused-variable]
-  199 | UINT status;
-      |      ^~~~~~
-main.c(197): warning: unused parameter 'thread_input' [-Wunused-parameter]
-  197 | void thread_3_entry(ULONG thread_input) {
+main.c(175): warning: unused variable 'status' [-Wunused-variable]
+  175 |   UINT status;
+      |        ^~~~~~
+main.c(174): warning: unused parameter 'thread_input' [-Wunused-parameter]
+  174 | void thread_2_entry(ULONG thread_input) {
+      |                           ^
+main.c(186): warning: unused variable 'status' [-Wunused-variable]
+  186 |   UINT status;
+      |        ^~~~~~
+main.c(185): warning: unused parameter 'thread_input' [-Wunused-parameter]
+  185 | void thread_3_entry(ULONG thread_input) {
       |                           ^
 60 warnings generated.
 compiling main.c...
 linking...
-Program Size: Code=7960 RO-data=1140 RW-data=8 ZI-data=11944  
+Program Size: Code=7984 RO-data=1140 RW-data=8 ZI-data=11944  
 ".\Lab6.axf" - 0 Error(s), 60 Warning(s).
 
 <h2>Software Packages used:</h2>
@@ -446,7 +446,7 @@ Package Vendor: Keil
 <h2>Collection of Component Files used:</h2>
 
    * Component: ARM::CMSIS:CORE@6.2.0
-Build Time Elapsed:  00:00:02
+Build Time Elapsed:  00:00:03
 </pre>
 </body>
 </html>
