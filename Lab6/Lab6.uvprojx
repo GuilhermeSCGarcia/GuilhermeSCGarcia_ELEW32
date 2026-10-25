@@ -141,7 +141,7 @@
           <Flash3>"" ()</Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
-          <pFcarmGrp></pFcarmGrp>
+          <pFcarmGrp>libraries</pFcarmGrp>
           <pFcArmRoot></pFcArmRoot>
           <FcArmLst>0</FcArmLst>
         </Utilities>
@@ -323,14 +323,14 @@
             <PlainCh>0</PlainCh>
             <Ropi>0</Ropi>
             <Rwpi>0</Rwpi>
-            <wLevel>2</wLevel>
+            <wLevel>0</wLevel>
             <uThumb>0</uThumb>
             <uSurpInc>0</uSurpInc>
             <uC99>1</uC99>
             <uGnu>1</uGnu>
             <useXO>0</useXO>
             <v6Lang>3</v6Lang>
-            <v6LangP>3</v6LangP>
+            <v6LangP>5</v6LangP>
             <vShortEn>1</vShortEn>
             <vShortWch>1</vShortWch>
             <v6Lto>0</v6Lto>
@@ -427,7 +427,7 @@
             <File>
               <FileName>ThreadX_Library.lib</FileName>
               <FileType>4</FileType>
-              <FilePath>C:\Users\guiga\OneDrive\Documentos\ELEW32\threadx\ports\cortex_m4\keil\example_build\lib_obj\ThreadX_Library.lib</FilePath>
+              <FilePath>C:..\..\threadx\ports\cortex_m4\keil\example_build\lib_obj\ThreadX_Library.lib</FilePath>
             </File>
           </Files>
         </Group>

@@ -83,8 +83,7 @@ int main() {
 
   // Enable e espera que a porta esteja pronta para acesso
   MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOF);
-  while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOF)) {
-  }
+  while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOF)) { }
 
   // Configura a porta pro LED
   MAP_GPIOPinTypeGPIOOutput(GPIO_PORTF_BASE, (USER_LED3));
@@ -132,7 +131,7 @@ void tx_application_define(void *first_unused_memory) {
                    TX_AUTO_START);
 }
 
-/* Função para acender o botão,
+/* Função para acender o led,
 Cada iteração dura aproximadamente 416 ns (50 ciclos x 8,333 ns para cada um loop  de execução)
 A quantidade de loop foi calculada executando 10000000 de loops e dividino pelo valor registrado DWT_CYCCNT, que deu 50005281 ciclos.
 
@@ -158,9 +157,11 @@ void blink_led(uint8_t led, uint32_t repetitions) {
 /* Define the test threads.  */
 
 /* Seguindo a tabela no lab e fazendo uma regra de 3: (300e-3 / 416.67e-9) = 720.000 repetições */
-void thread_1_entry(ULONG thread_input) {
+void thread_1_entry(ULONG thread_input) 
+{
   UINT status;
-  while (1) {
+  while (1) 
+	{
 		t_inicial = DWT_CYCCNT;
     blink_led(USER_LED1, 720000);
     //tx_thread_sleep(70);
@@ -171,10 +172,12 @@ void thread_1_entry(ULONG thread_input) {
 
 
 /* Seguindo a tabela no lab e fazendo uma regra de 3: (500e-3 / 416.67e-9) = 1.200.000 repetições */
-void thread_2_entry(ULONG thread_input) {
+void thread_2_entry(ULONG thread_input) 
+{
   UINT status;
 
-  while (1) {
+  while (1) 
+	{
     blink_led(USER_LED2, 1200000);
     tx_thread_sleep(100);
   }
@@ -182,10 +185,12 @@ void thread_2_entry(ULONG thread_input) {
 
 
 /* Seguindo a tabela no lab e fazendo uma regra de 3: (800e-3 / 416.67e-9) = 1.920.000 repetições */
-void thread_3_entry(ULONG thread_input) {
+void thread_3_entry(ULONG thread_input) 
+{
   UINT status;
 
-  while (1) {
+  while (1) 
+	{
     blink_led(USER_LED3, 1920000);
     tx_thread_sleep(320);
   }
