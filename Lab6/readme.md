@@ -156,13 +156,13 @@ Stellaris ICDI em Debug.
 
 **TESTE DE TEMPO**
 
-![img1.png](img1.png)
+![img1.jpeg](img1.jpeg)
 
 Como é possível notar pela imagem acima, para cada 1.000.000 execuções do loop da função blind\_led, temos um total de aproximadamente 53.005.767 ciclos de clock. Fazendo a divisão pelo número de clocks daria 53 ciclos por loop, que arredondamos para 50 deixando o números de repetições menos quebrados.
 
 Então, para a tarefa 1 e considerando que a placa roda a um clock de 120 MHz, temos que os 300 ms equivalem a exatamente 300ms/(50 \* 8,333) ns \= 720000 repetições. A imagem abaixo mostra a medição da contagem de ciclos para a tarefa 1, que ficou na casa de 38.164.079 ciclos, que equivale a aproximadamente a 318 ms, dentro da margem de erro. A imagem abaixo mostra a medição do tempo de execução para a tarefa 1\.
 
-![img2.png](img2.png)
+![img2.jpeg](img2.jpeg)
 
 Dito isso, para confirmar o que se era esperado das mudanças de escalonamento, foi observado o comportamento dos 3 LED’s da placa, sendo possível entender se a prática bate com a teoria.
 
