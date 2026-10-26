@@ -26,7 +26,7 @@
 
 #define DWT_CYCCNT                                                             \
   (*((volatile uint32_t                                                        \
-          *)0xE0001004)) // Endere�o do registrador que conta clocks
+          *)0xE0001004)) // Endereço do registrador que conta clocks
 
 #define DEMO_STACK_SIZE 1024
 
@@ -55,7 +55,7 @@ void thread_1_entry(ULONG thread_input);
 void thread_2_entry(ULONG thread_input);
 void thread_3_entry(ULONG thread_input);
 
-// Variaveis para calcular tempo de itera��o do loop da fun��o blink_led
+// Variaveis para calcular tempo de iteração do loop da função blink_led
 int32_t t_total;
 uint32_t t_inicial;
 uint32_t t_final;
@@ -96,51 +96,46 @@ int main() {
 /* Define what the initial system looks like.  */
 
 void tx_application_define(void *first_unused_memory) {
+	
 
 	// THREAD 1
-	/*tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, pointer,                       //a
-                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, 5,
-                   TX_AUTO_START); */
-	/*tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, pointer,                       //b
-                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, 0, TX_NO_TIME_SLICE,
-                   TX_AUTO_START); */
+//	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //a
+//                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, TX_NO_TIME_SLICE,
+//                   TX_AUTO_START); 
+//	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //b
+//                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, 0, TX_NO_TIME_SLICE,
+//                   TX_AUTO_START); 
    tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,
                    DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, TX_NO_TIME_SLICE,   //c, d e e
                    TX_AUTO_START); 
 
 	// THREAD 2					 
-  /*tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, pointer,                      //a
-                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, 5,
-                   TX_AUTO_START);*/
-	/*tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, pointer,
-                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, 0, TX_NO_TIME_SLICE,                  //b
-                   TX_AUTO_START);*/
+//  tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,                      //a
+//                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, 5,
+//                   TX_AUTO_START);
+//	tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,
+//                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, 0, TX_NO_TIME_SLICE,                  //b
+//                   TX_AUTO_START);
   tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,
                    DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, TX_NO_TIME_SLICE,  //c, d e e
                    TX_AUTO_START);
 
 	// THREAD 3
-  /*tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, pointer,                      //a
-                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, 5,
-                   TX_AUTO_START);*/
-  /*tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, pointer,                      //b
-                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, 0, TX_NO_TIME_SLICE,
-                   TX_AUTO_START);*/
+//  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,                      //a
+//                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, 5,
+//                   TX_AUTO_START);
+//  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,                      //b
+//                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, 0, TX_NO_TIME_SLICE,
+//                   TX_AUTO_START);
   tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,
                    DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, TX_NO_TIME_SLICE,  //c, d e e
                    TX_AUTO_START);
 				
-	//tx_mutex_create(&mutex_0, "mutex 0", TX_NO_INHERIT);	  //d			
-	tx_mutex_create(&mutex_0, "mutex 0", TX_INHERIT);       //e
+//tx_mutex_create(&mutex_0, "mutex 0", TX_NO_INHERIT);	  //d			
+//tx_mutex_create(&mutex_0, "mutex 0", TX_INHERIT);       //e
 }
 
 /* Função para acender o led,
-Cada iteração dura aproximadamente 416 ns (50 ciclos x 8,333 ns para um loop de execução).
-A quantidade de ciclos foi calculada executando 10.000.000 repetições do loop e dividino pelo valor registrado DWT_CYCCNT, que deu 50.005.281 ciclos.
-50.005.281 ciclos para 10.000.00 repetições -> 50 ciclos para 1 repetição.
-
-Calculado através do registrador DWT_CYCCNT, fazendo a diferenca entre o tempo
-antes da função executar e depois, com as variaveis t_inicio,t_final e t_total.
 
 */
 
@@ -164,6 +159,7 @@ void blink_led(uint8_t led, uint32_t repetitions)
   }
 }
 
+
 /* Seguindo a tabela no lab e fazendo uma regra de 3: (300e-3 / 416.67e-9) = 720.000 repetições */
 void thread_1_entry(ULONG thread_input) 
 {
@@ -171,26 +167,26 @@ void thread_1_entry(ULONG thread_input)
 	
   while (1) 
 	{
-		/* tenta pegar o mutex */
-		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
-	
-    /* Check status.  */
-		if (status != TX_SUCCESS)
-			break;
-	
-		t_inicial = DWT_CYCCNT;
-    //blink_led(USER_LED1, 7200000); // 720.000 repetições para 300 ms (a, b e c)
+//		/* tenta pegar o mutex */
+//		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+//	
+//    /* Check status.  */
+//		if (status != TX_SUCCESS)
+//			break;
+//	
+		//t_inicial = DWT_CYCCNT;
+    blink_led(USER_LED1, 720000); // 720.000 repetições para 300 ms (a, b e c)
 		
-		blink_led(USER_LED1, 3600000);   // executa metade
-		status = tx_mutex_put(&mutex_0); //libera o mutex
-    /* Check status.  */
-    if (status != TX_SUCCESS)
-      break;
-		blink_led(USER_LED1, 3600000);   // executa a outra metade
-		
-    tx_thread_sleep(700);          // 1 tick -> 10 ms portanto 70 ticks -> 700 ms
-		t_final = DWT_CYCCNT;
-		t_total = t_final - t_inicial;
+//		blink_led(USER_LED1, 360000);   // executa metade
+//		status = tx_mutex_put(&mutex_0); //libera o mutex
+//    /* Check status.  */
+//    if (status != TX_SUCCESS)
+//      break;
+//		blink_led(USER_LED1, 360000);   // executa a outra metade
+//		
+    tx_thread_sleep(70);          // 1 tick -> 10 ms portanto 70 ticks -> 700 ms
+		//t_final = DWT_CYCCNT;
+		//t_total = t_final - t_inicial;
   }
 	                                // total = 1000 ms = 1 s
 }
@@ -203,8 +199,11 @@ void thread_2_entry(ULONG thread_input)
 
   while (1) 
 	{
-    blink_led(USER_LED2, 12000000); // 1.200.000 repetições para 500 ms
-    tx_thread_sleep(1000);          // 1000 ms
+		t_inicial = DWT_CYCCNT;
+    blink_led(USER_LED2, 1200000); // 1.200.000 repetições para 500 ms
+    tx_thread_sleep(100);          // 1000 ms
+		t_final = DWT_CYCCNT;
+		t_total = t_final - t_inicial;
   }																 // total = 1500 ms = 1,5 s
 }
 
@@ -216,22 +215,25 @@ void thread_3_entry(ULONG thread_input)
 
   while (1) 
 	{
-		/* tenta pegar o mutex */
-		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+//		/* tenta pegar o mutex */
+//		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+//		
+//		/* Check status.  */
+//		if (status != TX_SUCCESS)
+//			break;
 		
-		/* Check status.  */
-		if (status != TX_SUCCESS)
-			break;
+    blink_led(USER_LED3, 1920000);  // 1.920.000 repetições para 800 ms (a, b e c)
 		
-    //blink_led(USER_LED3, 19200000);  // 1.920.000 repetições para 800 ms (a, b e c)
-		
-		blink_led(USER_LED3, 9600000);    // executa metade
-		status = tx_mutex_put(&mutex_0); //libera o mutex
-    /* Check status.  */
-    if (status != TX_SUCCESS)
-      break;
-		blink_led(USER_LED3, 9600000);    // executa a outra metade
-		
-    tx_thread_sleep(3200);            // 3200 ms
+//		blink_led(USER_LED3, 960000);    // executa metade
+//		status = tx_mutex_put(&mutex_0); //libera o mutex
+//    /* Check status.  */
+//    if (status != TX_SUCCESS)
+//      break;
+//		blink_led(USER_LED3, 960000);    // executa a outra metade
+//		
+   tx_thread_sleep(320);            // 3200 ms
   }                                  // total = 4000 ms = 4 s
 }
+
+
+
