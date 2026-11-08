@@ -1,12 +1,4 @@
-# 
-
-# 
-
-# 
-
-# Documentação de Projeto – Parte 1
-
-# CONOPS, Domínio do Problema, Especificação
+# Documentação de Projeto – Parte 1 / CONOPS, Domínio do Problema, Especificação
 
 Projeto: Filtro Passa-Baixas Parametrizado  
 Autores: Guilherme de Souza Carneiro Garcia e Laura Knoll Garcia de Oliveira
@@ -18,23 +10,28 @@ Versão: Nov-2026
 ## 1 Introdução
 
 O presente documento apresenta o Conceito de Operações (CONOPS) do sistema de Filtro Passa-Baixas Digital Parametrizado que tem como objetivo atenuar as componentes de frequência acima de uma frequência definida pelo usuário. O sistema permite escolher a frequência de corte, o que oferece flexibilidade sem a necessidade de modificar componentes físicos.   
+
 Suas aplicações se concentram em duas frentes. No meio acadêmico, o sistema poderia ser utilizado por professores do ensino básico e superior na demonstração prática de conceitos de filtragem em laboratórios. No meio profissional poderia ser integrado por engenheiros como parte de projetos maiores das áreas de filtragem de biosinais, crossover ativo ou análise de vibrações. 
 
 ## 2 Descrição do Sistema
 
 O sistema receberá como entrada um sinal analógico proveniente de um gerador de sinais, configurado pelo usuário. Esse sinal será digitalizado por meio de um Conversor Analógico-Digital e processado pelo filtro passa-baixas digital, cuja frequência será selecionada pelo usuário por meio da IHM do sistema. A interface do sistema mostrará ao usuário se o filtro está em uso e a frequência de corte selecionada, além das instruções de uso. O sinal filtrado será então convertido novamente para sinal analógico por um Conversor Digital-Analógico que será implementado por modulação por largura de pulso seguida de um filtro passa-baixas externo. A saída poderá ser visualizada por meio de um osciloscópio, permitindo ao usuário analisar as diferenças entre o sinal de entrada e de saída.  
+
 O sistema deve ser operado em ambiente interno e sobre a bancada de laboratórios de eletrônica ou locais de desenvolvimento de projetos de engenharia (para uso profissional) onde haja disponibilidade de alimentação elétrica e ao gerador de ondas e osciloscópio. 
 
-Diagrama da pessoinha. Figura 1\.
+![Figura1.png](Figura1.png)
+Figura 1
 
 ## 3 Interface com o Usuário
 
 A interface com o usuário será feita preferencialmente por meio de uma tela, um joystick e dois botões.   
-A tela apresentará informações sobre o filtro, como seu estado atual (ligado/ON ou desligado/OFF), a frequência de corte atual que será utilizada se o filtro estiver ligado, a faixa de frequências disponíveis e as informações sobre a operação da interface, como ilustrado na Figura 1\.  
+A tela apresentará informações sobre o filtro, como seu estado atual (ligado/ON ou desligado/OFF), a frequência de corte atual que será utilizada se o filtro estiver ligado, a faixa de frequências disponíveis e as informações sobre a operação da interface, como ilustrado na Figura 2\.  
+
 A frequência de corte poderá ser ajustada para um valor entre 200 Hz e 6000 Hz, em passos de 100 Hz. Supondo que a interface disporá de um joystick, o usuário deve mover o joystick para a direita, aumentando o valor, ou para a esquerda, diminuindo o valor. Ao atingir os limites, o valor permanece inalterado. Caso não tenha, poderão ser usados 2 botões, um para aumentar e um para diminuir o valor.   
+
 O “botão 1” será responsável por ligar e desligar o filtro, alternando o estado cada vez que é pressionado. Quando o filtro estiver desligado o sinal de entrada deverá ser repassado para a saída sem atenuação. O “botão 2” deverá ser pressionado depois que a frequência de corte for selecionada para iniciar a filtragem. 
 
-Figura 2
+![Figura2.jpeg](Figura2.jpeg) Figura 2
 
 ## 4 Identificação dos Stakeholders
 
@@ -60,6 +57,8 @@ As necessidades dos Stakeholders são explicadas na tabela abaixo:
 | N-09 | Cumprir os pré-requisitos definidos/sugeridos pelo professor orientador. | Equipe de desenvolvimento |
 | N-10 | Disponibilizar gerador de sinais, osciloscópio e laboratório. (não..?) | Instituição |
 | N-11 | A filtragem do filtro desse ser correta do ponto de vista teórico.  | Professores, Engenheiros e Equipe de desenvolvimento |
+
+Tabela 1
 
 ## 6 Cenários de Operação
 
@@ -104,6 +103,7 @@ Para a construção do Sistema Digital de Filtro Parametrizado, é necessário c
 ### Teoria de amostragem e Frequência de Nyquist
 
 Para qualquer sinal contínuo $x(t)$ ser lido por um dispositivo eletrônico, ele precisa ser discretizado, isto é, definir uma quantidade de vezes a qual queremos capturar o valor desse sinal em um intervalo de tempo definido. Precisamos de uma frequência de amostragem ${f}_{S}$ e a a cada instante  ${T}_{s\ }\ =\ \frac{1}{{f}_{s}}$ (chamado de período de amostragem), para instantes definidos em intervalos discretos $n*{T}_{s}$, o sinal assumirá a forma de $x[n]\ =\ x[n*{T}_{s}]$.  
+
 Porém, não podemos escolher qualquer frequência de amostragem, pois de acordo com o Teorema de Nyquist-Shannon, para um sinal de tempo contínuo ser amostrado e perfeitamente reconstruído sem perdas de informação a taxa de amostragem tem que ser superior ao dobro de sua frequência mais alta, ou seja  ${f}_{s}\ >\ 2\ *\ {f}_{max}$, onde$\ {f}_{max}$ é a maior frequência sinal $x(t)$.
 
 ### Quantização 
@@ -113,6 +113,7 @@ A quantização do sinal refere-se ao ato de transformar o valor contínuo de um
 ### Deslocamento
 
 O oscilamento de sinais costuma ocorrer em torno de uma referência de zero, assumindo valores negativos e positivos. No entanto, quando se trata de sistemas microcontrolados que leem valores unipolares numa faixa ${V}_{ref}$ de tensão e da conversão do sinal digital para o analógico modulado por largura de pulso, a representação negativa não é adequada para esses dispositivos, podendo gerar resultados inválidos para a modulação.  
+
 É conveniente neste caso aplicar um deslocamento contínuo ao sinal amostrado via software, posicionado na metade da faixa de operação $\frac{{V}_{ref}}{2}$. Essa operação transforma a representação unipolar em uma centrada aproximadamente em 0\. O sinal passa por valores positivos e negativos, aproveita a faixa de processamento dos algoritmos de filtros digitais.
 
 Ao final do processamento, precisamos redirecionar o deslocamento ao nível original para adequar o sinal à faixa de operação na saída do PWM, permitindo a reconstrução fiel do sinal de entrada.
@@ -128,6 +129,7 @@ Um filtro tem a função de alterar o conteúdo espectral de um sinal, mantendo 
 $y[n]\ =\ \sum\limits_{k\ =\ 0}^{M}\ {b}_{k}x[n-k]$
 
 Cada coeficiente ${b}_{k}$ representa um ganho atribuído a amostra que foi capturado em k amostras atrás  $t\ =\ n{T}_{s}\ -\ k{T}_{s}$. Conforme o sinal percorre essa soma de atrasos, as componentes de frequência dentro da banda passante se somam em fase, enquanto as frequências na banda de rejeição se cancelam em interferência destrutiva.  
+
 Para uma frequência normalizada ${\omega }_{c\ }=\ \frac{2\pi {f}_{c}}{{f}_{s}}$, os coeficientes ${b}_{k}$ são calculados a partir da resposta ao impulso, que corresponde a uma sinc aplicado sobre uma janela espectral de suavização como a janela de Hamming.
 
 **Filtros IIR (*Infinite Impulse Response*):** A diferença para os filtros FIR é que essa abordagem reutiliza partes da saída anterior somada a entrada do sinal para calcular a saída:
@@ -137,6 +139,7 @@ $y[n]\ =\ \sum\limits_{k\ =\ 0}^{M}\ {b}_{k}x[n-k]\ -\ \sum\limits_{i\ =\ 0}^{N}
 Atingindo atenuações acentuadas com menor número de coeficientes (por exemplo, filtros Butterworth em seções de 2ª ordem / biquads).
 
 Em princípio, filtros FIR são mais fáceis de implementar e são sempre estáveis a um maior custo computacional, além de que apresentam um atraso constante, o que resulta em baixa distorção do sinal em toda sua banda. O filtro IIR embora apresente menos custo computacional, possui implementação mais complexa que os filtros FIR, risco de instabilidade em filtros de ordens elevadas assim como uma distorção de fase.  
+
 Em ambas as abordagens, parametrizar o filtro consiste em recalcular ou atualizar o vetor de coeficientes sempre que o usuário altera a frequência de corte ${f}_{c}$ .
 
 ### Conversão Digital-Analógica por PWM e Filtro passa baixas externo
@@ -147,6 +150,7 @@ ${V}_{méd}={V}_{ref}\cdot D$
 (onde $D$ é o ciclo de trabalho, variando de 0 a 1 ou de 0% a 100%).    
 
 Assim, podemos mapear cada amostra discreta $y[n]$ processada pelo sistema a um ciclo de trabalho correspondente. A resolução da amplitude do sinal reconstruída é limitado pela granularidade com que a base de tempo do microcontrolador divide o período da onda.  
+
 Por fim, o sistema possui um circuito RC analógico de primeira ordem de 6dB/oitava e frequência de corte ${f}_{c}$ em cerca de 12 kHz. Sua função primária é atenuar as componentes espectrais em torno da frequência que fazemos o chaveamento, preservando a componente de interesse no sinal de saída. Para que isso funcione na prática, a frequência do PWM (${f}_{pwm}$) precisa ser muito mais alta que esses 12 kHz para ser eliminada pelo capacitor, mas a escolha desse valor esbarra diretamente na resolução em bits do sinal reconstruído: 
 
 ${N}_{bits}={\log }_{2}\left({\frac{{f}_{clock}}{{f}_{pwm}}}\right)$
@@ -166,7 +170,7 @@ Considerando os valores para frequência $f$ :
 | 8000 | 83,2 (-1,6) |
 | ${f}_{c}$ | 70,7 (-3) |
 
-Tabela 1 
+Tabela 2
 
 # Parte 1c – Especificação
 
@@ -183,9 +187,11 @@ A IHM não faz nenhum tipo de processamento, ela apenas repassará para a unidad
 O filtro passa-baixas externo será responsável por reconstituir o sinal analógico para o osciloscópio e será passivo de primeira ordem com frequência de corte de 12 kHz. Junto com o módulo PWM forma o conversor digital-analógico do sistema.   
 O gerador de sinais e o osciloscópio não fazem parte do desenvolvimento do sistema, mas são essenciais para seu teste e funcionamento, permitindo aplicar um sinal ao sistema e observar a saída. 
 
-Figura 2
-
+![Figura3.png](Figura3.jpeg)
 Figura 3
+
+![Figura4.png](Figura4.jpeg)
+Figura 4
 
 ## 3 Especificação Funcional
 
@@ -203,11 +209,9 @@ Figura 3
 | RF-08 | O sistema deve limitar resultados matemáticos proveniente do processamento ao limite máximo e mínimo antes da conversão do sinal em formato analógico, impedindo que o resultado sofra um transbordamento numérico. | N-01, N-11 |
 | RF-09 | O sistema deve inicializar no modo desativado e com a frequência de corte em 200 Hz. | N-03 |
 
-Tabela 2
+Tabela 3
 
 ### 3.1 Especificação da Interface com o Usuário  
-
-.
 
 | ID | Descrição | Origem |
 | :---: | ----- | :---: |
@@ -218,7 +222,7 @@ Tabela 2
 | RFUI-05 | Deve haver um botão para o usuário confirmar a frequência de corte exibida no display e iniciar a filtragem. | N-03 |
 | RFUI-06 | Deve haver um dispositivo/botões para o usuário conseguir alterar o valor numérico da frequência de corte sem digitá-lo.  | N-02, N-03 |
 
-Tabela 3
+Tabela 4
 
 ## 4 Especificação Não Funcional
 
@@ -236,11 +240,11 @@ Tabela 3
 | RNF-10 | Com o filtro desativado, a relação de amplitude entre a entrada e a saída deve ser  ≤ 1 dB na faixa entre 200 Hz a 6000 Hz. | N-01, N-11 |
 | RNF-11 | O tempo decorrido entre a ação do usuário com os dispositivos físicos e a resposta visual deve ser menor que 200ms. | N-04, N-06 |
 
-Tabela 4
+Tabela 5
 
 ## 5 Restrições
 
-As restrições são apresentadas na seguinte tabela
+As restrições são apresentadas na seguinte tabela.
 
 | ID | Restrição | Origem |
 | :---- | :---- | :---- |
@@ -250,3 +254,4 @@ As restrições são apresentadas na seguinte tabela
 | RC-04 | A conversão A/D deve usar o conversor interno da unidade de processamento.  | N-09 |
 | RC-05 | A geração da saída deve usar o módulo PWM do microcontrolador.  | N-09 |
 
+Tabela 6
