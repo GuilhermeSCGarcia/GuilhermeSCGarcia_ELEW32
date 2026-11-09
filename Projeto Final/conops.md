@@ -50,13 +50,10 @@ As necessidades dos Stakeholders são explicadas na tabela abaixo:
 | N-02 | Variar a frequência de corte sem alterar a estrutura física do sistema. | Professores e Equipe de desenvolvimento |
 | N-03 | Operar o sistema de forma simples. | Professores e Engenheiros |
 | N-04 | Compreender de forma interativa o efeito da frequência de corte no sinal. | Alunos |
-| N-05 | Mostrar a relação entre filtragem e sistemas embarcados. (não..?) | Professores |
-| N-06 | Integrar o filtro a sistemas maiores. | Engenheiros |
-| N-07 | Ter requisitos documentados e verificáveis sobre o desenvolvimento. (não..?) | Equipe de desenvolvimento |
-| N-08 | Desenvolver com o microcontrolador, software e equipamentos disponíveis. | Equipe de desenvolvimento |
-| N-09 | Cumprir os pré-requisitos definidos/sugeridos pelo professor orientador. | Equipe de desenvolvimento |
-| N-10 | Disponibilizar gerador de sinais, osciloscópio e laboratório. (não..?) | Instituição |
-| N-11 | A filtragem do filtro desse ser correta do ponto de vista teórico.  | Professores, Engenheiros e Equipe de desenvolvimento |
+| N-05 | Integrar o filtro a sistemas maiores. | Engenheiros |
+| N-06 | Desenvolver com o microcontrolador, software e equipamentos disponíveis. | Equipe de desenvolvimento |
+| N-07 | Cumprir os pré-requisitos definidos/sugeridos pelo professor orientador. | Equipe de desenvolvimento |
+| N-08 | A filtragem do filtro desse ser correta do ponto de vista teórico.  | Professores, Engenheiros e Equipe de desenvolvimento |
 
 Tabela 1
 
@@ -145,7 +142,7 @@ Em ambas as abordagens, parametrizar o filtro consiste em recalcular ou atualiza
 ### Conversão Digital-Analógica por PWM e Filtro passa baixas externo
 
 A modulação por largura de pulso *Pulse Width Modularization* consiste em qualquer técnica para representar um trem periódico de pulsos em onda retangular de período $T$. Um pulso PWM está sujeito a dois estados, um ativo em nível alto, e outro em nível baixo. Esses estados são representados em porcentagem total de $T$ e o que chamamos de ciclo de trabalho (*duty cycle, D*) é o total de porcentagem em nível alto. O PWM emula um sinal analógico através do controle do ciclo de trabalho, alterando a proporção dos tempos do sinal em nível alto e baixo. Com isso é possível obter a extração do valor médio do trem de pulsos, considerando uma amplitude de alimentação ${V}_{ref}$, o valor médio de tensão é linearmente proporcional o ciclo de trabalho do sinal   
-${V}_{méd}={V}_{ref}\cdot D$
+${V}_{\text{méd}}={V}_{ref}\cdot D$
 
 (onde $D$ é o ciclo de trabalho, variando de 0 a 1 ou de 0% a 100%).    
 
@@ -159,16 +156,16 @@ Ou seja, existe um compromisso direto entre a frequência do PWM e a qualidade d
 
 Como consequência de sua utilização a faixa da frequência de corte do sistema é diretamente influenciado por sua utilização, a função de transferência ${H}_{PB}$ determina a faixa da frequência de corte escolhida para o sistema (em porcentagem):
 
-$|{H}_{PB}(f){|}_{%}\ =\frac{100%}{\sqrt{1+(\frac{f}{{f}_{c}}{)}^{2}}}{\ }$
+$|H_{PB}(f)|_{\%} = \frac{100\%}{\sqrt{1+\left(\frac{f}{f_c}\right)^2}}$
 
 Considerando os valores para frequência $f$ :
 
-| ${}$$f$ (Hz) | ${}$$|{H}_{PB}(f){|}_{%}$ (dB) |
+| $f$ (Hz) | $\lvert H_{PB}(f) \rvert_{\%}$ (dB) |
 | :---: | :---: |
 | 100 | 99,99 (-0,0003) |
 | 6000 | 89,4 (-1,0) |
 | 8000 | 83,2 (-1,6) |
-| ${f}_{c}$ | 70,7 (-3) |
+| $f_c$ | 70,7 (-3) |
 
 Tabela 2
 
@@ -197,16 +194,16 @@ Figura 4
 
 | ID | Descrição | Origem |
 | :---: | :---: | :---: |
-| RF-01 | O sistema deve disponibilizar continuamente um sinal analógico unipolar. | N-01, N-06 |
+| RF-01 | O sistema deve disponibilizar continuamente um sinal analógico unipolar. | N-01, N-05 |
 | RF-02 | O sistema deve disponibilizar dois tipos de modo de operação. | N-01, N-04 |
 | RF-02.1 | Deve existir Modo Passa Baixas ativado. | N-01, N-04 |
 | RF-02.2 | Deve existir Modo Passa Baixas desativado | N-01, N-04 |
 | RF-03 | No modo desativado o sistema não deve aplicar filtragem no sinal. | N-01 |
 | RF-04 | No modo Passa Baixas, o sistema deve processar o sinal utilizando uma técnica de filtragem digital. | N-01, N-04 |
 | RF-05 | O sistema deve permitir ao usuário selecionar uma frequência de corte dentro da faixa do RNF-06 e seguindo RNF-07 e RNF-08. | N-02, N-04 |
-| RF-06 | O sistema deve converter o sinal digital em um sinal analógico contínuo no tempo. | N-01, N-06 |
+| RF-06 | O sistema deve converter o sinal digital em um sinal analógico contínuo no tempo. | N-01, N-05 |
 | RF-07 | O sistema deve aplicar a configuração escolhida pelo usuário, quando o botão de confirmar for pressionado, em tempo de execução sem travar o sistema especificado no RNF-11. | N-03, N-04 |
-| RF-08 | O sistema deve limitar resultados matemáticos proveniente do processamento ao limite máximo e mínimo antes da conversão do sinal em formato analógico, impedindo que o resultado sofra um transbordamento numérico. | N-01, N-11 |
+| RF-08 | O sistema deve limitar resultados matemáticos proveniente do processamento ao limite máximo e mínimo antes da conversão do sinal em formato analógico, impedindo que o resultado sofra um transbordamento numérico. | N-01, N-08 |
 | RF-09 | O sistema deve inicializar no modo desativado e com a frequência de corte em 200 Hz. | N-03 |
 
 Tabela 3
@@ -228,17 +225,17 @@ Tabela 4
 
 | ID | Descrição | Origem |
 | :---: | :---: | :---: |
-| RNF-01 | O sinal analógico deve operar na faixa de 0 a 3,3 V. | N-06 |
-| RNF-02 | A taxa de amostragem do sinal deve operar numa taxa fixa de 32 kHz. | N-11 |
-| RNF-03 | O estágio de conversão analógico-digital deve possuir uma resolução mínima de 12 bits.  | N-11 |
-| RNF-04 | O estágio para a reconstrução do sinal analógico deve incorporar um filtro passa-baixas passivo de primeira ordem com frequência de corte de 12 kHz. | N-09 |
-| RNF-05 |  O estágio de geração de saída deve possuir resolução equivalente mínima de 8 bits. | N-11 |
+| RNF-01 | O sinal analógico deve operar na faixa de 0 a 3,3 V. | N-05 |
+| RNF-02 | A taxa de amostragem do sinal deve operar numa taxa fixa de 32 kHz. | N-08 |
+| RNF-03 | O estágio de conversão analógico-digital deve possuir uma resolução mínima de 12 bits.  | N-08 |
+| RNF-04 | O estágio para a reconstrução do sinal analógico deve incorporar um filtro passa-baixas passivo de primeira ordem com frequência de corte de 12 kHz. | N-07 |
+| RNF-05 |  O estágio de geração de saída deve possuir resolução equivalente mínima de 8 bits. | N-08 |
 | RNF-06 | As frequências de corte devem operar em uma faixa de 200 Hz até 6000 Hz. | N-02 |
 | RNF-07 | A frequência de corte deve ser aumentada ou diminuída em passos fixos de 100 Hz. | N-02, N-03 |
 | RNF-08 | Se o usuário tentar ultrapassar o limite das frequências, a frequência deve permanecer inalterada no valor limite.  | N-02 |
-| RNF-09 | Com o filtro ativado, sinais situados a uma oitava dentro da banda de rejeição  ($2*f\geq {f}_{c}$) devem sofrer atenuação mínima de 20 dB em relação a banda passante. | N-01, N-11 |
-| RNF-10 | Com o filtro desativado, a relação de amplitude entre a entrada e a saída deve ser  ≤ 1 dB na faixa entre 200 Hz a 6000 Hz. | N-01, N-11 |
-| RNF-11 | O tempo decorrido entre a ação do usuário com os dispositivos físicos e a resposta visual deve ser menor que 200ms. | N-04, N-06 |
+| RNF-09 | Com o filtro ativado, sinais situados a uma oitava dentro da banda de rejeição  ($2*f\geq {f}_{c}$) devem sofrer atenuação mínima de 20 dB em relação a banda passante. | N-01, N-08 |
+| RNF-10 | Com o filtro desativado, a relação de amplitude entre a entrada e a saída deve ser  ≤ 1 dB na faixa entre 200 Hz a 6000 Hz. | N-01, N-08 |
+| RNF-11 | O tempo decorrido entre a ação do usuário com os dispositivos físicos e a resposta visual deve ser menor que 200ms. | N-04, N-05 |
 
 Tabela 5
 
@@ -248,10 +245,10 @@ As restrições são apresentadas na seguinte tabela.
 
 | ID | Restrição | Origem |
 | :---- | :---- | :---- |
-| RC-01 | O sistema deve ser implementado com a placa Tiva TM4C1294NCPDTI, o kit BoosterPack disponibilizado e o ambiente de desenvolvimento Keil. | N-08, N-09 |
-| RC-02 | O DAC deve ser implementado por um PWM \+ filtro passa-baixas externo passivo de primeira ordem com frequência de corte de 12 kHz. | N-09 |
-| RC-03 | Prazos estipulados para a entrega das documentações solicitadas e do desenvolvimento do sistema devem ser cumpridos.  | N-09 |
-| RC-04 | A conversão A/D deve usar o conversor interno da unidade de processamento.  | N-09 |
-| RC-05 | A geração da saída deve usar o módulo PWM do microcontrolador.  | N-09 |
+| RC-01 | O sistema deve ser implementado com a placa Tiva TM4C1294NCPDTI, o kit BoosterPack disponibilizado e o ambiente de desenvolvimento Keil. | N-06, N-07 |
+| RC-02 | O DAC deve ser implementado por um PWM \+ filtro passa-baixas externo passivo de primeira ordem com frequência de corte de 12 kHz. | N-07 |
+| RC-03 | Prazos estipulados para a entrega das documentações solicitadas e do desenvolvimento do sistema devem ser cumpridos.  | N-07 |
+| RC-04 | A conversão A/D deve usar o conversor interno da unidade de processamento.  | N-07 |
+| RC-05 | A geração da saída deve usar o módulo PWM do microcontrolador.  | N-07 |
 
 Tabela 6
