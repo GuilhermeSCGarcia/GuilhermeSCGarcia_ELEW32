@@ -37,7 +37,7 @@ O “botão 1” será responsável por ligar e desligar o filtro, alternando o 
 
 Os stakeholders do sistema são tanto os usuários diretos como os demais envolvidos.   
 Usuários: Professores (ensino básico e superior), alunos/estudantes e engenheiros.  
-Outros: Equipe de desenvolvimento, professor orientador e instituição.   
+Outros: Equipe de desenvolvimento.   
 Durante o desenvolvimento a equipe representa o engenheiro e os alunos e o professor orientador os docentes. 
 
 ## 5 Necessidades de Stakeholders
@@ -181,8 +181,10 @@ Está sessão formaliza os requisitos funcionais, não funcionais e restrições
 
 O sistema deverá ser composto por uma unidade de processamento, uma IHM e um filtro passa-baixas externo, e se conectará a dois equipamentos: um gerador de sinais e um osciloscópio, conforme a Figura 3\.   
 A unidade de processamento receberá o sinal analógico e devolverá um sinal PWM, a especificação que necessitamos que será detalhada a seguir pode ser observada na Figura 4\.  
+
 Dentro dela, será necessário existir um módulo conversor analógico-digital que amostre o sinal da entrada e o converta em amostras digitais, um módulo de filtragem que será desenvolvido e que aplicará ou não a filtragem segundo a frequência de corte fornecida pelos sinais de entrada da IHM e que enviará informações para serem exibidas em uma tela da IHM e um módulo PWM que gerará na saída um sinal modulado em largura de pulso a partir das amostras filtradas.   
 A IHM não faz nenhum tipo de processamento, ela apenas repassará para a unidade de processamento o informações de entrada e receberá sinais a serem exibidos na tela.   
+
 O filtro passa-baixas externo será responsável por reconstituir o sinal analógico para o osciloscópio e será passivo de primeira ordem com frequência de corte de 12 kHz. Junto com o módulo PWM forma o conversor digital-analógico do sistema.   
 O gerador de sinais e o osciloscópio não fazem parte do desenvolvimento do sistema, mas são essenciais para seu teste e funcionamento, permitindo aplicar um sinal ao sistema e observar a saída. 
 
