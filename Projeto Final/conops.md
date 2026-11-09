@@ -37,7 +37,7 @@ O “botão 1” será responsável por ligar e desligar o filtro, alternando o 
 
 Os stakeholders do sistema são tanto os usuários diretos como os demais envolvidos.   
 Usuários: Professores (ensino básico e superior), alunos/estudantes e engenheiros.  
-Outros: Equipe de desenvolvimento, professor orientador e instituição.   
+Outros: Equipe de desenvolvimento.   
 Durante o desenvolvimento a equipe representa o engenheiro e os alunos e o professor orientador os docentes. 
 
 ## 5 Necessidades de Stakeholders
