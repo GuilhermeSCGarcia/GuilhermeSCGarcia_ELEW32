@@ -99,68 +99,69 @@ Para a construção do Sistema Digital de Filtro Parametrizado, é necessário c
 
 ### Teoria de amostragem e Frequência de Nyquist
 
-Para qualquer sinal contínuo $x(t)$ ser lido por um dispositivo eletrônico, ele precisa ser discretizado, isto é, definir uma quantidade de vezes a qual queremos capturar o valor desse sinal em um intervalo de tempo definido. Precisamos de uma frequência de amostragem ${f}_{S}$ e a a cada instante  ${T}_{s\ }\ =\ \frac{1}{{f}_{s}}$ (chamado de período de amostragem), para instantes definidos em intervalos discretos $n*{T}_{s}$, o sinal assumirá a forma de $x[n]\ =\ x[n*{T}_{s}]$.  
+Para qualquer sinal contínuo $x(t)$ ser lido por um dispositivo eletrônico, ele precisa ser discretizado, isto é, definir uma quantidade de vezes a qual queremos capturar o valor desse sinal em um intervalo de tempo definido. Precisamos de uma frequência de amostragem $f_s$ e a a cada instante $T_s = \frac{1}{f_s}$ (chamado de período de amostragem), para instantes definidos em intervalos discretos $n \cdot T_s$, o sinal assumirá a forma de $x[n] = x[n \cdot T_s]$.  
 
-Porém, não podemos escolher qualquer frequência de amostragem, pois de acordo com o Teorema de Nyquist-Shannon, para um sinal de tempo contínuo ser amostrado e perfeitamente reconstruído sem perdas de informação a taxa de amostragem tem que ser superior ao dobro de sua frequência mais alta, ou seja  ${f}_{s}\ >\ 2\ *\ {f}_{max}$, onde$\ {f}_{max}$ é a maior frequência sinal $x(t)$.
+Porém, não podemos escolher qualquer frequência de amostragem, pois de acordo com o Teorema de Nyquist-Shannon, para um sinal de tempo contínuo ser amostrado e perfeitamente reconstruído sem perdas de informação a taxa de amostragem tem que ser superior ao dobro de sua frequência mais alta, ou seja $f_s > 2 \cdot f_{\max}$, onde $f_{\max}$ é a maior frequência sinal $x(t)$.
 
 ### Quantização 
 
-A quantização do sinal refere-se ao ato de transformar o valor contínuo de um sinal de entrada em um conjunto finito de valores digitais. Dado um intervalo de tensão unipolar em Volts ${V}_{ref}$ que o sistema consegue monitorar, divide-se sobre a resolução ${2}^{N}$ níveis discretos, onde $N$ é a resolução de bits que o sistema consegue reter de informação. Temos então que cada número binário representa um passo da quantização $q\ =\ \frac{{V}_{ref}}{{2}^{N}}$.
+A quantização do sinal refere-se ao ato de transformar o valor contínuo de um sinal de entrada em um conjunto finito de valores digitais. Dado um intervalo de tensão unipolar em Volts $V_{\text{ref}}$ que o sistema consegue monitorar, divide-se sobre a resolução $2^N$ níveis discretos, onde $N$ é a resolução de bits que o sistema consegue reter de informação. Temos então que cada número binário representa um passo da quantização $q = \frac{V_{\text{ref}}}{2^N}$.
 
 ### Deslocamento
 
-O oscilamento de sinais costuma ocorrer em torno de uma referência de zero, assumindo valores negativos e positivos. No entanto, quando se trata de sistemas microcontrolados que leem valores unipolares numa faixa ${V}_{ref}$ de tensão e da conversão do sinal digital para o analógico modulado por largura de pulso, a representação negativa não é adequada para esses dispositivos, podendo gerar resultados inválidos para a modulação.  
+O oscilamento de sinais costuma ocorrer em torno de uma referência de zero, assumindo valores negativos e positivos. No entanto, quando se trata de sistemas microcontrolados que leem valores unipolares numa faixa $V_{\text{ref}}$ de tensão e da conversão do sinal digital para o analógico modulado por largura de pulso, a representação negativa não é adequada para esses dispositivos, podendo gerar resultados inválidos para a modulação.  
 
-É conveniente neste caso aplicar um deslocamento contínuo ao sinal amostrado via software, posicionado na metade da faixa de operação $\frac{{V}_{ref}}{2}$. Essa operação transforma a representação unipolar em uma centrada aproximadamente em 0\. O sinal passa por valores positivos e negativos, aproveita a faixa de processamento dos algoritmos de filtros digitais.
+É conveniente neste caso aplicar um deslocamento contínuo ao sinal amostrado via software, posicionado na metade da faixa de operação $\frac{V_{\text{ref}}}{2}$. Essa operação transforma a representação unipolar em uma centrada aproximadamente em 0\. O sinal passa por valores positivos e negativos, aproveita a faixa de processamento dos algoritmos de filtros digitais.
 
 Ao final do processamento, precisamos redirecionar o deslocamento ao nível original para adequar o sinal à faixa de operação na saída do PWM, permitindo a reconstrução fiel do sinal de entrada.
 
 ### Filtros Digitais
 
-Um filtro tem a função de alterar o conteúdo espectral de um sinal, mantendo inalteradas determinadas faixas de frequência, às quais chamamos de banda de passagem, e atenuar ou eliminar outras em relação a uma frequência de corte escolhida. A natureza do filtro digital depende do seu tipo, um filtro passa-baixas mantém intactas frequências que sejam mais baixas que a frequência de corte escolhida  ($f\ <{f}_{c}$) e atenua as frequências mais altas. Filtros passa-altas mantêm frequências mais altas ($f>{f}_{c}$) e atenuam as mais baixas, e filtros passa faixas permitem que uma determinada faixa de frequência passe inalterada, comumente chamado de banda de passagem.
+Um filtro tem a função de alterar o conteúdo espectral de um sinal, mantendo inalteradas determinadas faixas de frequência, às quais chamamos de banda de passagem, e atenuar ou eliminar outras em relação a uma frequência de corte escolhida. A natureza do filtro digital depende do seu tipo, um filtro passa-baixas mantém intactas frequências que sejam mais baixas que a frequência de corte escolhida ($f < f_c$) e atenua as frequências mais altas. Filtros passa-altas mantêm frequências mais altas ($f > f_c$) e atenuam as mais baixas, e filtros passa faixas permitem que uma determinada faixa de frequência passe inalterada, comumente chamado de banda de passagem.
 
 #### Filtros FIR e IIR
 
 **FIR (*Finite Impulse Response*):** Esse tipo de filtro funciona sob uma média móvel ponderada sob a amostra presente e as $M$ amostras passadas, onde $M$ é a ordem de filtro e $M+1$ é o número de coeficientes, o cálculo do sinal é dado por 
 
-$y[n]\ =\ \sum\limits_{k\ =\ 0}^{M}\ {b}_{k}x[n-k]$
+$$y[n] = \sum_{k=0}^{M} b_k x[n-k]$$
 
-Cada coeficiente ${b}_{k}$ representa um ganho atribuído a amostra que foi capturado em k amostras atrás  $t\ =\ n{T}_{s}\ -\ k{T}_{s}$. Conforme o sinal percorre essa soma de atrasos, as componentes de frequência dentro da banda passante se somam em fase, enquanto as frequências na banda de rejeição se cancelam em interferência destrutiva.  
+Cada coeficiente $b_k$ representa um ganho atribuído a amostra que foi capturado em k amostras atrás $t = nT_s - kT_s$. Conforme o sinal percorre essa soma de atrasos, as componentes de frequência dentro da banda passante se somam em fase, enquanto as frequências na banda de rejeição se cancelam em interferência destrutiva.  
 
-Para uma frequência normalizada ${\omega }_{c\ }=\ \frac{2\pi {f}_{c}}{{f}_{s}}$, os coeficientes ${b}_{k}$ são calculados a partir da resposta ao impulso, que corresponde a uma sinc aplicado sobre uma janela espectral de suavização como a janela de Hamming.
+Para uma frequência normalizada $\omega_c = \frac{2\pi f_c}{f_s}$, os coeficientes $b_k$ são calculados a partir da resposta ao impulso, que corresponde a uma sinc aplicado sobre uma janela espectral de suavização como a janela de Hamming.
 
 **Filtros IIR (*Infinite Impulse Response*):** A diferença para os filtros FIR é que essa abordagem reutiliza partes da saída anterior somada a entrada do sinal para calcular a saída:
 
-$y[n]\ =\ \sum\limits_{k\ =\ 0}^{M}\ {b}_{k}x[n-k]\ -\ \sum\limits_{i\ =\ 0}^{N}\ {a}_{i}y[n-i]$
+$$y[n] = \sum_{k=0}^{M} b_k x[n-k] - \sum_{i=0}^{N} a_i y[n-i]$$
 
 Atingindo atenuações acentuadas com menor número de coeficientes (por exemplo, filtros Butterworth em seções de 2ª ordem / biquads).
 
 Em princípio, filtros FIR são mais fáceis de implementar e são sempre estáveis a um maior custo computacional, além de que apresentam um atraso constante, o que resulta em baixa distorção do sinal em toda sua banda. O filtro IIR embora apresente menos custo computacional, possui implementação mais complexa que os filtros FIR, risco de instabilidade em filtros de ordens elevadas assim como uma distorção de fase.  
 
-Em ambas as abordagens, parametrizar o filtro consiste em recalcular ou atualizar o vetor de coeficientes sempre que o usuário altera a frequência de corte ${f}_{c}$ .
+Em ambas as abordagens, parametrizar o filtro consiste em recalcular ou atualizar o vetor de coeficientes sempre que o usuário altera a frequência de corte $f_c$.
 
 ### Conversão Digital-Analógica por PWM e Filtro passa baixas externo
 
-A modulação por largura de pulso *Pulse Width Modularization* consiste em qualquer técnica para representar um trem periódico de pulsos em onda retangular de período $T$. Um pulso PWM está sujeito a dois estados, um ativo em nível alto, e outro em nível baixo. Esses estados são representados em porcentagem total de $T$ e o que chamamos de ciclo de trabalho (*duty cycle, D*) é o total de porcentagem em nível alto. O PWM emula um sinal analógico através do controle do ciclo de trabalho, alterando a proporção dos tempos do sinal em nível alto e baixo. Com isso é possível obter a extração do valor médio do trem de pulsos, considerando uma amplitude de alimentação ${V}_{ref}$, o valor médio de tensão é linearmente proporcional o ciclo de trabalho do sinal   
-${V}_{\text{méd}}={V}_{ref}\cdot D$
+A modulação por largura de pulso *Pulse Width Modularization* consiste em qualquer técnica para representar um trem periódico de pulsos em onda retangular de período $T$. Um pulso PWM está sujeito a dois estados, um ativo em nível alto, e outro em nível baixo. Esses estados são representados em porcentagem total de $T$ e o que chamamos de ciclo de trabalho (*duty cycle, D*) é o total de porcentagem em nível alto. O PWM emula um sinal analógico através do controle do ciclo de trabalho, alterando a proporção dos tempos do sinal em nível alto e baixo. Com isso é possível obter a extração do valor médio do trem de pulsos, considerando uma amplitude de alimentação $V_{\text{ref}}$, o valor médio de tensão é linearmente proporcional o ciclo de trabalho do sinal:
+
+$$V_{\mathrm{m\acute{e}d}} = V_{\text{ref}} \cdot D$$
 
 (onde $D$ é o ciclo de trabalho, variando de 0 a 1 ou de 0% a 100%).    
 
 Assim, podemos mapear cada amostra discreta $y[n]$ processada pelo sistema a um ciclo de trabalho correspondente. A resolução da amplitude do sinal reconstruída é limitado pela granularidade com que a base de tempo do microcontrolador divide o período da onda.  
 
-Por fim, o sistema possui um circuito RC analógico de primeira ordem de 6dB/oitava e frequência de corte ${f}_{c}$ em cerca de 12 kHz. Sua função primária é atenuar as componentes espectrais em torno da frequência que fazemos o chaveamento, preservando a componente de interesse no sinal de saída. Para que isso funcione na prática, a frequência do PWM (${f}_{pwm}$) precisa ser muito mais alta que esses 12 kHz para ser eliminada pelo capacitor, mas a escolha desse valor esbarra diretamente na resolução em bits do sinal reconstruído: 
+Por fim, o sistema possui um circuito RC analógico de primeira ordem de 6dB/oitava e frequência de corte $f_c$ em cerca de 12 kHz. Sua função primária é atenuar as componentes espectrais em torno da frequência que fazemos o chaveamento, preservando a componente de interesse no sinal de saída. Para que isso funcione na prática, a frequência do PWM ($f_{\text{pwm}}$) precisa ser muito mais alta que esses 12 kHz para ser eliminada pelo capacitor, mas a escolha desse valor esbarra diretamente na resolução em bits do sinal reconstruído: 
 
-${N}_{bits}={\log }_{2}\left({\frac{{f}_{clock}}{{f}_{pwm}}}\right)$
+$$N_{\text{bits}} = \log_2\left(\frac{f_{\text{clock}}}{f_{\text{pwm}}}\right)$$
 
 Ou seja, existe um compromisso direto entre a frequência do PWM e a qualidade da onda, já que se escolhermos uma frequência de chaveamento alta demais, sobram menos pulsos do clock da placa dentro de cada período, diminuindo a resolução em bits. Por outro lado, se a frequência for baixa demais e ficar perto dos 12 kHz, o circuito RC não consegue filtrar a onda quadrada direito. Por isso, escolher uma frequência de PWM na faixa de 120 kHz a 240 kHz é o ideal para a melhor qualidade no resultado final.
 
-Como consequência de sua utilização a faixa da frequência de corte do sistema é diretamente influenciado por sua utilização, a função de transferência ${H}_{PB}$ determina a faixa da frequência de corte escolhida para o sistema (em porcentagem):
+Como consequência de sua utilização a faixa da frequência de corte do sistema é diretamente influenciado por sua utilização, a função de transferência $H_{PB}$ determina a faixa da frequência de corte escolhida para o sistema (em porcentagem):
 
-$|H_{PB}(f)|_{\%} = \frac{100\%}{\sqrt{1+\left(\frac{f}{f_c}\right)^2}}$
+$$\lvert H_{PB}(f) \rvert = \frac{100}{\sqrt{1+\left(\frac{f}{f_c}\right)^2}}$$
 
 Considerando os valores para frequência $f$ :
 
-| $f$ (Hz) | $\lvert H_{PB}(f) \rvert_{\%}$ (dB) |
+| $f$ (Hz) | $\lvert H_{PB}(f) \rvert$ (%) (dB) |
 | :---: | :---: |
 | 100 | 99,99 (-0,0003) |
 | 6000 | 89,4 (-1,0) |
@@ -233,7 +234,7 @@ Tabela 4
 | RNF-06 | As frequências de corte devem operar em uma faixa de 200 Hz até 6000 Hz. | N-02 |
 | RNF-07 | A frequência de corte deve ser aumentada ou diminuída em passos fixos de 100 Hz. | N-02, N-03 |
 | RNF-08 | Se o usuário tentar ultrapassar o limite das frequências, a frequência deve permanecer inalterada no valor limite.  | N-02 |
-| RNF-09 | Com o filtro ativado, sinais situados a uma oitava dentro da banda de rejeição  ($2*f\geq {f}_{c}$) devem sofrer atenuação mínima de 20 dB em relação a banda passante. | N-01, N-08 |
+| RNF-09 | Com o filtro ativado, sinais situados a uma oitava dentro da banda de rejeição ($2 \cdot f \geq f_c$) devem sofrer atenuação mínima de 20 dB em relação a banda passante. | N-01, N-08 |
 | RNF-10 | Com o filtro desativado, a relação de amplitude entre a entrada e a saída deve ser  ≤ 1 dB na faixa entre 200 Hz a 6000 Hz. | N-01, N-08 |
 | RNF-11 | O tempo decorrido entre a ação do usuário com os dispositivos físicos e a resposta visual deve ser menor que 200ms. | N-04, N-05 |
 
