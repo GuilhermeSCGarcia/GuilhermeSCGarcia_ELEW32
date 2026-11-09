@@ -24,6 +24,14 @@
 #define USER_LED2 GPIO_PIN_0 // LED D1
 #define USER_LED3 GPIO_PIN_4 // LED D2
 
+//#define CASO_TESTE
+//#define CASO_A
+//#define CASO_B
+//#define CASO_C
+//#define CASO_D
+#define CASO_E
+
+
 #define DWT_CYCCNT                                                             \
   (*((volatile uint32_t                                                        \
           *)0xE0001004)) // Endereço do registrador que conta clocks
@@ -31,9 +39,16 @@
 #define DEMO_STACK_SIZE 1024
 
 // Prioridade das Threads
+#ifdef CASO_A
+#define THREAD_1_PRIORITY 1 //prioridade alta (menor)
+#define THREAD_2_PRIORITY 1 //prioridade média (um pouco maior)
+#define THREAD_3_PRIORITY 1 //prioridade baixa (maior)
+#else
 #define THREAD_1_PRIORITY 1 //prioridade alta (menor)
 #define THREAD_2_PRIORITY 2 //prioridade média (um pouco maior)
 #define THREAD_3_PRIORITY 3 //prioridade baixa (maior)
+#endif
+
 
 /* Fun��es declaradas*/
 
@@ -97,42 +112,82 @@ int main() {
 
 void tx_application_define(void *first_unused_memory) {
 	
+	
+#ifdef CASO_TESTE
+	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //b
+                  DEMO_STACK_SIZE, THREAD_1_PRIORITY, 0, TX_NO_TIME_SLICE,
+	TX_AUTO_START);
+#endif
+	
+// THREAD 1	
+#ifdef CASO_A
 
-	// THREAD 1
-//	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //a
-//                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, TX_NO_TIME_SLICE,
-//                   TX_AUTO_START); 
-//	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //b
-//                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, 0, TX_NO_TIME_SLICE,
-//                   TX_AUTO_START); 
+	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //a
+                   DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, 5,
+                  TX_AUTO_START);
+#endif
+
+#ifdef CASO_B	
+	tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,                       //b
+                  DEMO_STACK_SIZE, THREAD_1_PRIORITY, 0, TX_NO_TIME_SLICE,
+	TX_AUTO_START);
+#endif
+
+#if defined(CASO_C) || defined(CASO_D) || defined(CASO_E)
    tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0, thread_1_stack,
                    DEMO_STACK_SIZE, THREAD_1_PRIORITY, THREAD_1_PRIORITY, TX_NO_TIME_SLICE,   //c, d e e
-                   TX_AUTO_START); 
+                   TX_AUTO_START); 	
+#endif
+	
 
-	// THREAD 2					 
-//  tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,                      //a
-//                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, 5,
-//                   TX_AUTO_START);
-//	tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,
-//                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, 0, TX_NO_TIME_SLICE,                  //b
-//                   TX_AUTO_START);
+// THREAD 2
+
+#ifdef CASO_A
+  tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,                      //a
+                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, 5,
+                   TX_AUTO_START);
+#endif
+
+#ifdef CASO_B	
+	tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,
+                   DEMO_STACK_SIZE, THREAD_2_PRIORITY, 0, TX_NO_TIME_SLICE,                  //b
+                   TX_AUTO_START);
+#endif
+
+#if defined(CASO_C) || defined(CASO_D) || defined(CASO_E)
   tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0, thread_2_stack,
                    DEMO_STACK_SIZE, THREAD_2_PRIORITY, THREAD_2_PRIORITY, TX_NO_TIME_SLICE,  //c, d e e
-                   TX_AUTO_START);
+                   TX_AUTO_START); 	
+#endif
 
-	// THREAD 3
-//  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,                      //a
-//                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, 5,
-//                   TX_AUTO_START);
-//  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,                      //b
-//                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, 0, TX_NO_TIME_SLICE,
-//                   TX_AUTO_START);
+
+// THREAD 3
+	
+#ifdef CASO_A
+  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,                      //a
+                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, 5,
+                   TX_AUTO_START);
+#endif
+
+#ifdef CASO_B	
+  tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,                      //b
+                   DEMO_STACK_SIZE, THREAD_3_PRIORITY, 0, TX_NO_TIME_SLICE,
+                   TX_AUTO_START);
+#endif
+
+#if defined(CASO_C) || defined(CASO_D) || defined(CASO_E)
   tx_thread_create(&thread_3, "thread 3", thread_3_entry, 0, thread_3_stack,
                    DEMO_STACK_SIZE, THREAD_3_PRIORITY, THREAD_3_PRIORITY, TX_NO_TIME_SLICE,  //c, d e e
                    TX_AUTO_START);
-				
-//tx_mutex_create(&mutex_0, "mutex 0", TX_NO_INHERIT);	  //d			
-//tx_mutex_create(&mutex_0, "mutex 0", TX_INHERIT);       //e
+#endif
+
+#ifdef CASO_D
+tx_mutex_create(&mutex_0, "mutex 0", TX_NO_INHERIT);	  //d	
+#endif
+#ifdef CASO_E
+tx_mutex_create(&mutex_0, "mutex 0", TX_INHERIT);       //e
+#endif
+
 }
 
 /* Função para acender o led,
@@ -167,26 +222,42 @@ void thread_1_entry(ULONG thread_input)
 	
   while (1) 
 	{
-//		/* tenta pegar o mutex */
-//		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
-//	
-//    /* Check status.  */
-//		if (status != TX_SUCCESS)
-//			break;
-//	
-		//t_inicial = DWT_CYCCNT;
+#if defined(CASO_D) || defined(CASO_E)
+		/* tenta pegar o mutex */
+		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+	
+    /* Check status.  */
+		if (status != TX_SUCCESS)
+			break;
+
+#endif
+		
+#ifdef CASO_TESTE
+		t_inicial = DWT_CYCCNT;
+    blink_led(USER_LED1, 1920000); // CASO TESTE
+		tx_thread_sleep(320);          // 1 tick -> 10 ms portanto 70 ticks -> 700 ms
+		t_final = DWT_CYCCNT;
+		t_total = t_final - t_inicial;
+#endif
+
+#if defined(CASO_A) || defined(CASO_B) || defined(CASO_C)
     blink_led(USER_LED1, 720000); // 720.000 repetições para 300 ms (a, b e c)
 		
-//		blink_led(USER_LED1, 360000);   // executa metade
-//		status = tx_mutex_put(&mutex_0); //libera o mutex
-//    /* Check status.  */
-//    if (status != TX_SUCCESS)
-//      break;
-//		blink_led(USER_LED1, 360000);   // executa a outra metade
-//		
+#endif
+
+#if defined(CASO_D) || defined(CASO_E)
+		blink_led(USER_LED1, 360000);   // executa metade
+		status = tx_mutex_put(&mutex_0); //libera o mutex
+    /* Check status.  */
+    if (status != TX_SUCCESS)
+      break;
+		blink_led(USER_LED1, 360000);   // executa a outra metade
+		
+#endif
+		
+#ifndef CASO_TESTE
     tx_thread_sleep(70);          // 1 tick -> 10 ms portanto 70 ticks -> 700 ms
-		//t_final = DWT_CYCCNT;
-		//t_total = t_final - t_inicial;
+#endif
   }
 	                                // total = 1000 ms = 1 s
 }
@@ -199,11 +270,8 @@ void thread_2_entry(ULONG thread_input)
 
   while (1) 
 	{
-		t_inicial = DWT_CYCCNT;
     blink_led(USER_LED2, 1200000); // 1.200.000 repetições para 500 ms
     tx_thread_sleep(100);          // 1000 ms
-		t_final = DWT_CYCCNT;
-		t_total = t_final - t_inicial;
   }																 // total = 1500 ms = 1,5 s
 }
 
@@ -215,22 +283,32 @@ void thread_3_entry(ULONG thread_input)
 
   while (1) 
 	{
-//		/* tenta pegar o mutex */
-//		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
-//		
-//		/* Check status.  */
-//		if (status != TX_SUCCESS)
-//			break;
-		
+
+#if defined(CASO_D) || defined(CASO_E)
+		/* tenta pegar o mutex */
+		status = tx_mutex_get(&mutex_0, TX_WAIT_FOREVER);
+	
+    /* Check status.  */
+		if (status != TX_SUCCESS)
+			break;
+
+#endif
+
+#if defined(CASO_A) || defined(CASO_B) || defined(CASO_C)
+		//t_inicial = DWT_CYCCNT;
     blink_led(USER_LED3, 1920000);  // 1.920.000 repetições para 800 ms (a, b e c)
+#endif
+
+#if defined(CASO_D) || defined(CASO_E)
+		blink_led(USER_LED3, 960000);    // executa metade
+		status = tx_mutex_put(&mutex_0); //libera o mutex
+    /* Check status.  */
+    if (status != TX_SUCCESS)
+      break;
+		blink_led(USER_LED3, 960000);    // executa a outra metade
 		
-//		blink_led(USER_LED3, 960000);    // executa metade
-//		status = tx_mutex_put(&mutex_0); //libera o mutex
-//    /* Check status.  */
-//    if (status != TX_SUCCESS)
-//      break;
-//		blink_led(USER_LED3, 960000);    // executa a outra metade
-//		
+#endif
+		
    tx_thread_sleep(320);            // 3200 ms
   }                                  // total = 4000 ms = 4 s
 }

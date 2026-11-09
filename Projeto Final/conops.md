@@ -166,6 +166,7 @@ Considerando os valores para frequência $f$ :
 | 100 | 99,99 (-0,0003) |
 | 6000 | 89,4 (-1,0) |
 | 8000 | 83,2 (-1,6) |
+| 10000 | 76,8 (-2,3) |
 | $f_c$ | 70,7 (-3) |
 
 Tabela 2
@@ -235,7 +236,7 @@ Tabela 4
 | RNF-07 | A frequência de corte deve ser aumentada ou diminuída em passos fixos de 100 Hz. | N-02, N-03 |
 | RNF-08 | Se o usuário tentar ultrapassar o limite das frequências, a frequência deve permanecer inalterada no valor limite.  | N-02 |
 | RNF-09 | Com o filtro ativado, sinais situados a uma oitava dentro da banda de rejeição ($2 \cdot f \geq f_c$) devem sofrer atenuação mínima de 20 dB em relação a banda passante. | N-01, N-08 |
-| RNF-10 | Com o filtro desativado, a relação de amplitude entre a entrada e a saída deve ser  ≤ 1 dB na faixa entre 200 Hz a 6000 Hz. | N-01, N-08 |
+| RNF-10 | Com o filtro desativado, a relação de amplitude entre a entrada e a saída deve ser  ≤ 2,5 dB na faixa entre 200 Hz a 10000 Hz. | N-01, N-08 |
 | RNF-11 | O tempo decorrido entre a ação do usuário com os dispositivos físicos e a resposta visual deve ser menor que 200ms. | N-04, N-05 |
 
 Tabela 5
