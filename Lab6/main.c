@@ -24,12 +24,17 @@
 #define USER_LED2 GPIO_PIN_0 // LED D1
 #define USER_LED3 GPIO_PIN_4 // LED D2
 
+/*
+---------------------------------------
+ESCOLHA QUAL CASO VOCÊ QUER TESTAR AQUI
+---------------------------------------
+*/
 //#define CASO_TESTE
-//#define CASO_A
+#define CASO_A
 //#define CASO_B
 //#define CASO_C
 //#define CASO_D
-#define CASO_E
+//#define CASO_E
 
 
 #define DWT_CYCCNT                                                             \
