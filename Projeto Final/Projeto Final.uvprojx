@@ -134,11 +134,11 @@
             <RunIndependent>0</RunIndependent>
             <UpdateFlashBeforeDebugging>1</UpdateFlashBeforeDebugging>
             <Capability>1</Capability>
-            <DriverSelection>-1</DriverSelection>
+            <DriverSelection>4096</DriverSelection>
           </Flash1>
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
-          <Flash3></Flash3>
+          <Flash3>"" ()</Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
           <pFcarmGrp></pFcarmGrp>
@@ -338,9 +338,9 @@
             <v6Rtti>0</v6Rtti>
             <VariousControls>
               <MiscControls></MiscControls>
-              <Define></Define>
+              <Define>PART_TM4C1294NCPDT TARGET_IS_TM4C129_RA2</Define>
               <Undefine></Undefine>
-              <IncludePath>.;.\ModifiedSource;..\..\ThreadX\common\inc;..\..\ThreadX\ports\cortex_m4\keil\inc;..\..\TivaWare_C_Series-2.2.0.295;..\..\ARM\CMSIS\5.9.0\CMSIS\Core\Include</IncludePath>
+              <IncludePath>.;.\ModifiedSource;..\..\ThreadX\common\inc;..\..\ThreadX\ports\cortex_m4\keil\inc;..\..\TivaWare_C_Series-2.2.0.295;..\..\ARM\CMSIS\5.9.0\CMSIS\Core\Include;.\src_other;..\..\TivaWare_C_Series-2.2.0.295\inc;..\..\TivaWare_C_Series-2.2.0.295;..\..\TivaWare_C_Series-2.2.0.295\grlib</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -414,6 +414,16 @@
               <FileType>2</FileType>
               <FilePath>.\tx_initialize_low_level.s</FilePath>
             </File>
+            <File>
+              <FileName>Crystalfontz128x128_ST7735.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Crystalfontz128x128_ST7735.c</FilePath>
+            </File>
+            <File>
+              <FileName>HAL_EK_TM4C1294XL_Crystalfontz128x128_ST7735.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\HAL_EK_TM4C1294XL_Crystalfontz128x128_ST7735.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -428,6 +438,11 @@
               <FileName>ThreadX_Library.lib</FileName>
               <FileType>4</FileType>
               <FilePath>.\..\..\threadx\ports\cortex_m4\keil\example_build\lib_obj\ThreadX_Library.lib</FilePath>
+            </File>
+            <File>
+              <FileName>grlib.lib</FileName>
+              <FileType>4</FileType>
+              <FilePath>..\..\TivaWare_C_Series-2.2.0.295\grlib\rvmdk\grlib.lib</FilePath>
             </File>
           </Files>
         </Group>
