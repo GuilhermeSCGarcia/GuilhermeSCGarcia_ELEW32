@@ -24,20 +24,21 @@
 #include "driverlib/gpio.h" //gpio
 #include "inc/hw_memmap.h" //hardware
 #include "driverlib/adc.h"
-
-
 #include "Crystalfontz128x128_ST7735.h" //tela
 
-#define USER_LED1  GPIO_PIN_1
 #define DEMO_STACK_SIZE         1024
 #define DEMO_BYTE_POOL_SIZE     9120
+#define NUM_MENSAGENS_FILA 25 // Quantas mensagens cabem na fila
 
 /* Define the ThreadX object control blocks...  */
 
 TX_THREAD               thread_0;
 TX_THREAD               thread_1;
+TX_THREAD								thread_2;
 TX_BYTE_POOL            byte_pool_0;
 UCHAR                   memory_area[DEMO_BYTE_POOL_SIZE];
+TX_QUEUE 								fila0;
+TX_QUEUE 								fila1;
 
 /* Variáveis globais */
 tContext grContext;
@@ -45,13 +46,28 @@ int16_t width;
 int16_t height;
 uint32_t estado_filtro;
 uint32_t estado_confirmado;
+uint32_t frequencia;
 uint32_t bufferAxisValues[2];
 uint32_t joyXAxis;
+CHAR *pointer_fila;
+UINT tamanho_fila_bytes = NUM_MENSAGENS_FILA * sizeof(ULONG);
 
 /* Define thread prototypes.  */
-
 void    thread_0_entry(ULONG thread_input);
 void    thread_1_entry(ULONG thread_input);
+void    thread_2_entry(ULONG thread_input);
+
+/* pilhas estáticas sem uso por enquanto */
+UCHAR thread_0_stack[DEMO_STACK_SIZE];
+UCHAR thread_1_stack[DEMO_STACK_SIZE];
+
+typedef enum 
+{
+	ATUALIZA_FREQ,
+	ATUALIZA_FILTRO,
+	ATUALIZA_CONFIRMA
+}Mensagem;
+
 
 /* FUNÇÕES */
 
@@ -144,6 +160,9 @@ int main()
 		DisplaySetup();															 
 		ADCInnit();													
 	  JoyStickButtonInnit();
+		estado_filtro = 0;
+		estado_confirmado = 0;
+		frequencia = 200;
 	
 	
     /* Enter the ThreadX kernel.  */
@@ -158,130 +177,95 @@ void    tx_application_define(void *first_unused_memory)
 
 		CHAR    *pointer = TX_NULL;
 
-
-    /* Create a byte memory pool from which to allocate the thread stacks.  */
     tx_byte_pool_create(&byte_pool_0, "byte pool 0", memory_area, DEMO_BYTE_POOL_SIZE);
-
-    /* Put system definition stuff in here, e.g. thread creates and other assorted
-       create information.  */
-
-    /* Allocate the stack for thread 0.  */
-    tx_byte_allocate(&byte_pool_0, (VOID **) &pointer, DEMO_STACK_SIZE, TX_NO_WAIT);
-
-    /* Create the main thread.  */
-    tx_thread_create(&thread_0, "thread 0", thread_0_entry, 0,  
-            pointer, DEMO_STACK_SIZE, 
-            1, 1, 10, TX_AUTO_START);
 	
-	    /* Allocate the stack for thread 1.  */
+
     tx_byte_allocate(&byte_pool_0, (VOID **) &pointer, DEMO_STACK_SIZE, TX_NO_WAIT);
 
-    /* Create the thread.  */
-    tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0,  
-            pointer, DEMO_STACK_SIZE, 
-            1, 1, 10, TX_AUTO_START);
+    tx_thread_create(&thread_0, "thread 0", thread_0_entry, 0,  pointer, DEMO_STACK_SIZE, 1, 1, 10, TX_AUTO_START);
+	
+    tx_byte_allocate(&byte_pool_0, (VOID **) &pointer, DEMO_STACK_SIZE, TX_NO_WAIT);
 
-    /* Release the block back to the pool.  */
-    //tx_block_release(pointer);
+    tx_thread_create(&thread_1, "thread 1", thread_1_entry, 0,  pointer, DEMO_STACK_SIZE, 1, 1, 10, TX_AUTO_START);
+	
+    tx_byte_allocate(&byte_pool_0, (VOID **) &pointer, DEMO_STACK_SIZE, TX_NO_WAIT);
+
+    tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0,  pointer, DEMO_STACK_SIZE, 1, 1, 10, TX_AUTO_START);
+						
+		tx_byte_allocate(&byte_pool_0, (VOID **) &pointer_fila, tamanho_fila_bytes, TX_NO_WAIT);
+		
+		tx_queue_create(&fila0, "fila 0", TX_1_ULONG, pointer_fila, tamanho_fila_bytes);
+
+		tx_byte_allocate(&byte_pool_0, (VOID **) &pointer_fila, tamanho_fila_bytes, TX_NO_WAIT);
+		
+		tx_queue_create(&fila1, "fila 1", TX_1_ULONG, pointer_fila, tamanho_fila_bytes);
 }
 
 
 
-/* Define the test threads.  */
-
+/* Thread das entradas da IHM  */
 void    thread_0_entry(ULONG thread_input)
 {
 
     while(1)
 		{
-			uint32_t botao1, botao2;
+				uint32_t botao1, botao2;
 				botao1 = MAP_GPIOPinRead(GPIO_PORTL_BASE, GPIO_PIN_1);
 				botao2 = MAP_GPIOPinRead(GPIO_PORTL_BASE, GPIO_PIN_2);
-			  //joyStickButtonFlag = MAP_GPIOPinRead(GPIO_PORTC_BASE, GPIO_PIN_6) >> 6;
 				
+				// vê o estado dos botões
 				if (botao1 == 0)
 				{
 					estado_filtro = !estado_filtro;
+					Mensagem msg = ATUALIZA_FILTRO;
+					ULONG msg_envio = (ULONG) msg;
+					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+
 				}
 				
 				if (botao2 == 0)
 				{
 					estado_confirmado = !estado_confirmado;
+					Mensagem msg = ATUALIZA_CONFIRMA;
+					ULONG msg_envio = (ULONG) msg;
+					//envio pra tela
+					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+					//envio pro filtro
+					tx_queue_send(&fila1, &msg_envio, TX_WAIT_FOREVER);
 				}
 				
-				if (estado_filtro == 0)
-				{
-					GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
-				}
-				else
-				{
-					GrStringDraw(&grContext,"Filtro : ON ", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
-				}
-				
-				if (estado_confirmado == 1)
-				{
-					GrStringDraw(&grContext,"B2: editar   ", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
-				}
-				else
-				{
-					GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
-				}
-				
+				// vê o estado do joystick
 				ADCProcessorTrigger(ADC0_BASE,1);
 				while(!ADCIntStatus(ADC0_BASE,1,false));
-				ADCIntClear(ADC0_BASE, 1);
-					
+				ADCIntClear(ADC0_BASE, 1);					
 	 
 				ADCSequenceDataGet(ADC0_BASE, 1, bufferAxisValues);
 				joyXAxis = bufferAxisValues[0];
 					
 				if (joyXAxis > 3000)
 				{
-					//frequencia += 100;
+					frequencia += 100;
+					Mensagem msg = ATUALIZA_FREQ;
+					ULONG msg_envio = (ULONG) msg;
+					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
 				}
 				else if (joyXAxis < 1000)
 				{
-					//frequencia -= 100;
+					frequencia -= 100;
+					Mensagem msg = ATUALIZA_FREQ;
+					ULONG msg_envio = (ULONG) msg;
+					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
 				}
 					
-				/*if (frequencia <= 200)
-				{		
-					frequencia = 200;
-					sprintf(str," [ %5d Hz ] ",frequencia);
-				}
-					
-				else if (frequencia >= 10000)
-				{				
-					frequencia = 10000;
-					sprintf(str," [ %5d Hz ] ",frequencia);
-				}
-				else
-				{
-					sprintf(str,"<<%5d Hz >>",frequencia);
-				}*/
-				
-				//GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
-					
-				//sprintf(str, "ADC Raw: %4d ", joyXAxis);
-				//GrStringDraw(&grContext, str, -1, 0, (grContext.psFont->ui8Height+2)*12, true);
-				
-				//GrFlush(&grContext);
-					
-				//SysCtlDelay(8000000); 
+				// delay de 200 ms
+				SysCtlDelay(8000000); 
 		}
 }
 
+/* Thread da tela */
 void thread_1_entry(ULONG thread_input)
 {
 	  char str[20];
-		uint32_t frequencia;
-		
-		frequencia = 200;
-		estado_filtro = 0;
-		estado_confirmado = 0;
-		
-		//CODIGO ANTIGO DO PROFESSOR, USADO PARA MOSTRAR NO DISPLAY.
-		//GrContextForegroundSet(&grContext, 0xFF13F0);
 
 		GrContextForegroundSet(&grContext, ClrWhite);
 		GrContextBackgroundSet(&grContext, ClrBlack);
@@ -301,4 +285,77 @@ void thread_1_entry(ULONG thread_input)
 		GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
 
 		GrFlush(&grContext);
+		
+		//Fica esperando mudanças para mostrar na tela
+		
+		while(1)
+		{
+			ULONG msg_recebida;
+			tx_queue_receive(&fila0, &msg_recebida, TX_WAIT_FOREVER);
+			
+			Mensagem msg = (Mensagem) msg_recebida;
+			
+			switch(msg)
+			{
+				case ATUALIZA_FREQ:
+				
+					if (frequencia <= 200)
+					{		
+						frequencia = 200;
+						sprintf(str," [%5d Hz >>",frequencia);
+					}
+						
+					else if (frequencia >= 10000)
+					{				
+						frequencia = 10000;
+						sprintf(str,"<<%5d Hz ] ",frequencia);
+					}
+					else
+					{
+						sprintf(str,"<<%5d Hz >>",frequencia);
+					}
+					
+					GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
+					break;
+				
+				case ATUALIZA_FILTRO:
+				
+					if (estado_filtro == 0)
+					{
+						GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
+					}
+					else
+					{
+						GrStringDraw(&grContext,"Filtro : ON ", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
+					}
+					
+					break;
+				
+				case ATUALIZA_CONFIRMA:
+				
+					if (estado_confirmado == 1)
+					{
+						GrStringDraw(&grContext,"B2: editar   ", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+					}
+					else
+					{
+						GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+					}
+					break;
+			}
+			GrFlush(&grContext);
+		}
+}
+
+/* Thread do filtro*/
+void thread_2_entry(ULONG thread_input)
+{ 
+	 /*while (1) 
+	 {
+		 UINT status = tx_queue_receive(&fila0, &msg_recebida, TX_NO_WAIT);
+		 if (status == TX_SUCCESS)
+		{
+			// Recebeu a mensagem, atualiza o estado do filtro e a frequencia
+		}
+	 }*/
 }
