@@ -314,7 +314,7 @@
           </ArmAdsMisc>
           <Cads>
             <interw>1</interw>
-            <Optim>1</Optim>
+            <Optim>2</Optim>
             <oTime>0</oTime>
             <SplitLS>0</SplitLS>
             <OneElfS>1</OneElfS>
@@ -388,6 +388,16 @@
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\main.c</FilePath>
+            </File>
+            <File>
+              <FileName>coeficientes_fir.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\coeficientes_fir.c</FilePath>
+            </File>
+            <File>
+              <FileName>coeficientes_fir.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\coeficientes_fir.h</FilePath>
             </File>
           </Files>
         </Group>
