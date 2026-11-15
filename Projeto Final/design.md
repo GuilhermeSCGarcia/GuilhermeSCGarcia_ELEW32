@@ -49,7 +49,7 @@ Funções de Software que poderão ser úteis:
 * ADCSequenceStepConfigure (uint32\_t ui32Base, uint32\_t ui32SequenceNum, uint32\_t ui32Step, uint32\_t ui32Config) Configure a ordem a qual iremos fazer essa leitura, escolhendo o dispositivo base, os passos que vamos tomar e no final as flags de configuração que determinam como a forma com que serão dados os passos.  
 * ADCSequenceEnable (uint32\_t ui32Base, uint32\_t ui32SequenceNum) Habilita a leitura no dispositivo base e o número de sequência.  
 * ADCSequenceDisable (uint32\_t ui32Base, uint32\_t ui32SequenceNum)  Previne que a amostra no ADC seja capturado quando é detectado o sequenciamento.  
-* ADCSequenceDMAEnable (uint32\_t ui32Base, uint32\_t ui32SequenceNum) Habilita o DMA para ler a requisição do sequenciador.  
+* ADCSequenceDMAEnable (uint32\_t ui32Base, uint32\_t ui32SequenceNum) Habilita o uDMA para ler a requisição do sequenciador.  
 * ADCIntEnableEx (uint32\_t ui32Base, uint32\_t ui32IntFlags) Habilita a fonte de interrupção para o sequenciador do ADC.  
 * ADCIntClearEx (uint32\_t ui32Base, uint32\_t ui32IntFlags) Limpa a flag de interrupção para a fonte do ADC.  
 * ADCProcessorTrigger (uint32\_t ui32Base, uint32\_t ui32SequenceNum) Ativa o sequenciador para fazer a leitura nos pinos escolhidos.  
@@ -74,12 +74,12 @@ Funções de Software que poderão ser úteis:
 
 ## uDMA
 
-Esse dispositivo oferece uma alternativa para tirar uma carga de transferência de dados do processador, permitindo um uso mais eficiente e de disponibilidade de barramento. O controlador de DMA pode fazer transferências entre a memória RAM e os periféricos. Quando configurado em modo Ping-Pong, o hardware consegue alternar entre fazer a conversão e transmitir continuamente dados em um buffer, e a CPU consegue concentrar-se em outras tarefas.
+Esse dispositivo oferece uma alternativa para tirar uma carga de transferência de dados do processador, permitindo um uso mais eficiente e de disponibilidade de barramento. O controlador uDMA pode fazer transferências entre a memória RAM e os periféricos. Quando configurado em modo Ping-Pong, o hardware consegue alternar entre fazer a conversão e transmitir continuamente dados em um buffer, e a CPU consegue concentrar-se em outras tarefas.
 
 Funções de Software que poderão ser úteis:
 
 * uDMAEnable (void) Ativa o módulo para usar o uDMA.  
-* uDMAControlBaseSet (void \*pControlTable) Configura o endereço base para a tabela de estruturas de controle dos canais. Essa tabela reside na memória do sistema e contém informações de  controle de cada canal do uDMA. Essa tabela **precisa** ter um alinhamento de 1027-bytes de memória.  
+* uDMAControlBaseSet (void \*pControlTable) Configura o endereço base para a tabela de estruturas de controle dos canais. Essa tabela reside na memória do sistema e contém informações de  controle de cada canal do uDMA. Essa tabela **precisa** ter um alinhamento de 1024-bytes de memória.  
 * uDMAChannelControlSet (uint32\_t ui32ChannelStructIndex, uint32\_t ui32Control) Essa função é usada para controlar os parâmetros da transferência de blocos de dados via uDMA.  
 * uDMAChannelTransferSet (uint32\_t ui32ChannelStructIndex, uint32\_t ui32Mode, void \*pvSrcAddr, void \*pvDstAddr, uint32\_t ui32TransferSize) Configura os parâmetros de transferência para a estrutura de controle do uDMA.  
 * uDMAChannelEnable (uint32\_t ui32ChannelNum) Ativa o canal do uDMA passado.  
@@ -103,9 +103,9 @@ Funções de Software que poderão ser úteis:
 
 ## Joystick
 
-A conexão entre o Córtex-M e o Joystick não é feita diretamente, pois o analógico transmite um sinal analógico para o pino, proveniente dos resistores internos que fazem a tensão variar conforme o mexemos. Para fazer essa integração, ativamos o conversor A/D presente na Tiva, nesse caso especificamente o ADC1. Como o conversor possui um sequenciador, que é um módulo programável que faz a conversão dos sinais registrados nos pinos da placa de maneira automática, não é preciso reconfigurar nenhum parâmetro no processador. Como o ADC1 é de 12 bits, ele tem 4096 posições para representar todo o espaço que o joystick percorre horizontalmente ou verticalmente, e o meio é aproximadamente no valor 2048\. Para saber se na horizontal ele foi movimentado para a direita ou para a esquerda, consideramos valores maiores que 3000 e menores que 1000 respectivamente, já que ele possui variações de valores mesmo parado e não queremos falsos positivos. 
+A conexão entre o Cortex-M4 e o Joystick não é feita diretamente, pois o analógico transmite um sinal analógico para o pino, proveniente dos resistores internos que fazem a tensão variar conforme o mexemos. Para fazer essa integração, ativamos o conversor A/D presente na Tiva, nesse caso especificamente o ADC1. Como o conversor possui um sequenciador, que é um módulo programável que faz a conversão dos sinais registrados nos pinos da placa de maneira automática, não é preciso reconfigurar nenhum parâmetro no processador. Como o ADC1 é de 12 bits, ele tem 4096 posições para representar todo o espaço que o joystick percorre horizontalmente ou verticalmente, e o meio é aproximadamente no valor 2048\. Para saber se na horizontal ele foi movimentado para a direita ou para a esquerda, consideramos valores maiores que 3000 e menores que 1000 respectivamente, já que ele possui variações de valores mesmo parado e não queremos falsos positivos. 
 
-O botão da analógico JoyStick funciona por GPIO, o qual queremos fazer uma leitura de nível que se encontra, ALTO ou BAIXO. A conexão é feita pela placa Tiva, onde é possível configurar o tipo de resistor.
+O botão do analógico Joystick funciona por GPIO, o qual queremos fazer uma leitura de nível que se encontra, ALTO ou BAIXO. A conexão é feita pela placa Tiva, onde é possível configurar o tipo de resistor.
 
 Considerando a seção Conexões, para usar o joystick precisamos configurar a porta E como entrada analógica digital, para que o módulo conversor leia os valores do pino E4 e E3.
 
@@ -122,16 +122,16 @@ Funções de Software que poderão ser úteis aqui, serão apenas funções de G
 
 ## Display LCD
 
-O módulo display LCD 128x128 da BoosterPack suporta até 20 FPS e se comunica com a placa por meio do protocolo de comunicação SPI. Dessa forma, ele possui um pino de clock para saber quando ler os dados, uma pino MOSI para transmitir os dados, um pino chip select que poderia ser usado caso outro dispositivo compartilhasse o mesmo barramento SPI, um pino register select para diferenciar quando são enviados comandos de configuração (0) e quando são enviados os dados que serão desenhados na tela (1), um pino de reset para reiniciar o componente e um pino de backlight para controlar a luz de fundo da tela.  
+O módulo display LCD 128x128 da BoosterPack suporta até 20 FPS e se comunica com a placa por meio do protocolo de comunicação SPI. Dessa forma, ele possui um pino de clock para saber quando ler os dados, um pino MOSI para transmitir os dados, um pino chip select que poderia ser usado caso outro dispositivo compartilhasse o mesmo barramento SPI, um pino register select para diferenciar quando são enviados comandos de configuração (0) e quando são enviados os dados que serão desenhados na tela (1), um pino de reset para reiniciar o componente e um pino de backlight para controlar a luz de fundo da tela.  
 
-Para manipular o display LCD usaremos as funções de alto nível do driver do controlador ST7735 adaptado à tela Crystalfontz (128x128) e da biblioteca grlibr.lib. 
+Para manipular o display LCD usaremos as funções de alto nível do driver do controlador ST7735 adaptado à tela Crystalfontz (128x128) e da biblioteca grlib.lib. 
 
 Funções de Software que poderão ser úteis:
 
 * void Crystalfontz128x128\_Init () Inicializa o display para uso.   
 * void Crystalfontz128x128\_SetDrawFrame (uint32\_t x0, uint32\_t y0, uint32\_t x1, uint32\_t y1) Delimita a área de memória do display, o frame buffer.   
 * void Crystalfontz128x128\_SetOrientation (uint8\_t orientation) Define a orientação do LCD.  
-* void Crystalfontz128x128\_PixelDraw (void \*pvDisplay, int32\_t 1X, int32\_t lY, uint32\_t ulValue) Define o pixel especificado com uma determinada cor.  
+* void Crystalfontz128x128\_PixelDraw (void \*pvDisplay, int32\_t lX, int32\_t lY, uint32\_t ulValue) Define o pixel especificado com uma determinada cor.  
 * static void Crystalfontz128x128\_LineDrawH (void \*pvDisplayData, int32\_t lX1,  int32\_t lX2, int32\_t lY,  uint32\_t ulValue) Desenha uma linha horizontal da extensão do display.  
 * static void Crystalfontz128x128\_LineDrawV (void \*pvDisplayData, int32\_t lX1,  int32\_t lY1, int32\_t lY2,  uint32\_t ulValue) Desenha uma linha vertical da extensão do display.  
 * static void Crystalfontz128x128\_Flush (void \*pvDisplayData) Limpa quaisquer operações de desenho armazenadas em cache.  
@@ -159,12 +159,12 @@ Colocaremos na tabela a seguir o nome original da entrada, e onde ela está loca
 | BUTTON\_S1 | Conector J4 (pino 33\) | PL1 (GPIO) | Entrada Digital Push Button 1 |
 | LCD\_SPI\_CLK | Conector J1 (pino 7\) | PD3 (SPI CLK) | Saída SPI clock |
 | LCD\_SPI\_CS | Conector J2 (pino 13\) | PN2 (GPIO) | Saída chip select |
-| LCD SPI MOSI | Conector J2 (pino 15\) | PD1 (SPIO MOSI) | Saída de dados |
+| LCD\_SPI\_MOSI | Conector J2 (pino 15\) | PD1 (SPI MOSI) | Saída de dados |
 | LCD\_RESET | Conector J2 (pino 17\) | PH3 (GPIO) | Saída reset |
 | LCD\_RS\_PIN | Conector J4 (pino 31\)  | PL3 (GPIO) | Saída register select |
 | LCD\_BACKLIGHT | Conector J4 (pino 39\) | PF2 (GPIO) | Saída luz de fundo |
 
-## TheadX
+## ThreadX
 
 Funções úteis para utilização do ThreadX:
 
@@ -175,15 +175,15 @@ SysCtlPeripheralReady (uint32\_t ui32Peripheral) Determina se o periférico est�
 tx\_kernel\_enter();  
 Coordena a inicialização de várias estruturas de dados internas do ThreadX e, em seguida, chama a função tx\_application\_define(). 
 
-VOID tx\_application\_device(  
+VOID tx\_application\_define(  
      VOID \*first\_unused\_memory);  
 Define todos os recursos iniciais da aplicação, incluindo threads, filas, semáforos, mutexes, flags de eventos, pools de memória e temporizadores. 
 
 **MEMORY**  
 UINT tx\_byte\_pool\_create(  
-    TX\_BYTE\_POOL pool\_ptr,  
-     CHAR name\_ptr,  
-     VOID pool\_start,  
+    TX\_BYTE\_POOL \*pool\_ptr,  
+     CHAR \*name\_ptr,  
+     VOID \*pool\_start,  
      ULONG pool\_size);  
 Cria um pool de memória de tamanho total fixo, que começa em pool\_start e tem tamanho pool\_size.
 
@@ -224,7 +224,7 @@ UINT tx\_queue\_receive(
     TX\_QUEUE \*queue\_ptr,  
     VOID \*destination\_ptr,   
     ULONG wait\_option);  
-Recupera uma mensagem da fila de mensagens especificada e coloca em destinarion\_ptr. 
+Recupera uma mensagem da fila de mensagens especificada e coloca em destination\_ptr. 
 
 UINT tx\_queue\_send(  
     TX\_QUEUE \*queue\_ptr,  
@@ -265,11 +265,11 @@ Explicando sobre o processo de instanciação, inicialização e execução:
 
 Escolher a função depende de alguns fatores como:
 
-**Ponto flutuante(\_f32)**: Algumas funções da biblioteca funcionam com o tipo float32\_t (32 bits). Em processadores com unidade de ponto flutuante em hardware (FPU) como o caso da Tiva utilizada aqui, essas funções conseguem usar os registradores dedicas da FPU e instruções de multiplicação e acumulação para entregar maior qualidade.
+**Ponto flutuante(\_f32)**: Algumas funções da biblioteca funcionam com o tipo float32\_t (32 bits). Em processadores com unidade de ponto flutuante em hardware (FPU) como o caso da Tiva utilizada aqui, essas funções conseguem usar os registradores dedicados da FPU e instruções de multiplicação e acumulação para entregar maior qualidade.
 
-**Ponto fixo(\_q31, \_q15, \_q17)**: Utiliza inteiros fracionários com  sinal, são otimizados por meio de instruções SIMD/DSP, sendo mais indicado para microcontroladores sem FPU ou com severa restrição de memória. 
+**Ponto fixo(\_q31, \_q15, \_q7)**: Utiliza inteiros fracionários com  sinal, são otimizados por meio de instruções SIMD/DSP, sendo mais indicado para microcontroladores sem FPU ou com severa restrição de memória. 
 
-Na biblioteca CMSIS-DPS estão disponíveis na sessão de funções de filtragem as seguintes funções:
+Na biblioteca CMSIS-DSP estão disponíveis na seção de funções de filtragem as seguintes funções:
 
 * Filtros FIR (arm\_fir\_): Implementação dos filtros de resposta finita em ponto fixo e flutuante, alguns com diferentes funcionalidades como filtro para síntese de voz, cancelamento de eco e filtragem de ondas.  
 * Filtros IIR: Implementação de filtros de resposta infinita usando filtros de segunda ordem.  
@@ -278,15 +278,15 @@ Na biblioteca CMSIS-DPS estão disponíveis na sessão de funções de filtragem
 
 A escolha feita para o projeto foi a função de filtro FIR arm\_fir\_f32 pelos seguintes motivos:
 
-+ Uso da FPU em hardware pela placa Tiva: a placa possui um processador Cortex M4 com unidade de ponto flutuante de precisão simples e instruções MAC. A versão de \_f32 consegue usufruir diretamente dessas características.  
++ Uso da FPU em hardware pela placa Tiva: a placa possui um processador Cortex-M4 com unidade de ponto flutuante de precisão simples e instruções MAC. A versão de \_f32 consegue usufruir diretamente dessas características.  
 + Fase linear e preservação da forma de onda: Por causa dos coeficientes simétricos, o filtro FIR apresenta fase linear na banda passante, garantindo atraso de grupo constante para todas as componentes de frequência. Em sinais compostos ou não senoidais, isso preserva a forma de onda original sem desvios de fase não-linear.  
-+ Estabilidade na parametrização em tempo real: Como o sistema permite que o usuário altere a frequência de corte $f_c$, o filtro fir oferece estabilidade garantida em qualquer transição de coeficientes, sem risco de alguma oscilação transitória associada a polos de realimentação.
++ Estabilidade na parametrização em tempo real: Como o sistema permite que o usuário altere a frequência de corte $f_c$, o filtro FIR oferece estabilidade garantida em qualquer transição de coeficientes, sem risco de alguma oscilação transitória associada a polos de realimentação.
 
-Além disso, como a taxa de amostragem é fixa e os coeficientes são densos, dispensamos funções como FIR Decimator/Interpolator e Sparse. Como vamos aplicar um tipo específico de filtragem (passa baixas/parametrizável) descartamos filtros que servem para outros propósitos como o LMS/NLMS, Levison-Durbin, Convolução e Correlação, e embora o filtro IIR consuma menos ciclos, a frequência de 120MHz do Cortex M4 permite fazer mais cálculos para entregar um sinal com maior fidelidade sem prejudicar a amostragem do ADC e o processamento do sinal.
+Além disso, como a taxa de amostragem é fixa e os coeficientes são densos, dispensamos funções como FIR Decimator/Interpolator e Sparse. Como vamos aplicar um tipo específico de filtragem (passa baixas/parametrizável) descartamos filtros que servem para outros propósitos como o LMS/NLMS, Levinson-Durbin, Convolução e Correlação, e embora o filtro IIR consuma menos ciclos, a frequência de 120 MHz do Cortex-M4 permite fazer mais cálculos para entregar um sinal com maior fidelidade sem prejudicar a amostragem do ADC e o processamento do sinal.
 
 **EXPERIMENTOS**
 
-Para verificar o desempenho do filtro escolhido, foram feitos alguns testes com a biblioteca executando um código auxiliar na placa Tiva com alguns sinais gerados sinteticamente. Para isso foi gerado um sinal contínuo com 300 amostras utilizando a função arm\_sin\_f32 da biblioteca arm\_math.h com 51 taps, que entregam a atenuação desejada, dividido em 3 blocos consecutivos de 100 amostras e frequência de amostragem de 32 KHz e plotado o resultado final das últimas 100 amostras (terceiro bloco) para observar a resposta do filtro sem a parte de transição.
+Para verificar o desempenho do filtro escolhido, foram feitos alguns testes com a biblioteca executando um código auxiliar na placa Tiva com alguns sinais gerados sinteticamente. Para isso foi gerado um sinal contínuo com 300 amostras utilizando a função arm\_sin\_f32 da biblioteca arm\_math.h com 51 taps, que entregam a atenuação desejada, dividido em 3 blocos consecutivos de 100 amostras e frequência de amostragem de 32 kHz e plotado o resultado final das últimas 100 amostras (terceiro bloco) para observar a resposta do filtro sem a parte de transição.
 
 Os resultados de um experimento com uma frequência de corte de $f_c = 2000$ Hz analisando 3 tipos de sinais são:
 
@@ -298,13 +298,13 @@ Exp 2: Senoide pura de 6000 Hz e amplitude de 1 (1000 mV).
 
 $x_2(t) = \sin(2\pi \cdot 6000t)$ 
 
-Exp3: Sinal Composto pela soma dos experimentos 1 e 2 .
+Exp 3: Sinal Composto pela soma dos experimentos 1 e 2 .
 
 $x_3(t) = \sin(2\pi \cdot 500t) + 0{,}5\sin(2\pi \cdot 6000t)$   
 ![][image1]  
 Figura 1 \- Experimentos de filtragem
 
-Como podemos observar nos gráficos, para o primeiro experimento, a senóide de 500 Hz manteve sua amplitude intacta, apenas com uma defasagem natural do filtro. No segundo experimento temos um sinal com um frequência 6000 Hz que teve sua faixa de frequência totalmente atenuada. Por fim, no terceiro temos um sinal composto pelas duas frequências dos experimentos anteriores, com a frequência mais alta de 6000 Hz totalmente atenuada, mantendo a componente de 500 Hz defasada, mostrando que o filtro cumpre seu papel com a atenuação desejada.
+Como podemos observar nos gráficos, para o primeiro experimento, a senoide de 500 Hz manteve sua amplitude intacta, apenas com uma defasagem natural do filtro. No segundo experimento temos um sinal com um frequência 6000 Hz que teve sua faixa de frequência totalmente atenuada. Por fim, no terceiro temos um sinal composto pelas duas frequências dos experimentos anteriores, com a frequência mais alta de 6000 Hz totalmente atenuada, mantendo a componente de 500 Hz defasada, mostrando que o filtro cumpre seu papel com a atenuação desejada.
 
 **Tempo de Execução e Tamanho do Bloco de Amostras:**
 
@@ -361,7 +361,7 @@ O nosso sistema possui quatro buffers. Dois deles localizados mais no início do
 
 ## THREADS
 
-Para a nossa solução faremos o uso de 3 threads como requisitado para as 3 atividades que ocorrem “simultâneamente”. 
+Para a nossa solução faremos o uso de 3 threads como requisitado para as 3 atividades que ocorrem “simultaneamente”. 
 
 * **Thread\_In\_IHM**: Thread dos botões/joystick. Essa thread é responsável por monitorar continuamente em polling o estado dos botões e do joystick e quando um botão for apertado ou o joystick movimentado para um valor \> 3000 ou \< 1000 ela deve enviar essa informação para as demais threads interessadas por meio de mensagens nas filas que serão explicadas mais adiante. O polling é feito a cada 200ms para que quando o usuário mexer no joystick, a mudança de 100 Hz na frequência possa ser acompanhada a olho nu, e não uma pequena movimentação aumentar o valor em 1000 Hz de uma única vez por exemplo. Sua prioridade é 3\.   
 * **Thread\_Filtro**: Thread do filtro. Essa thread é responsável por ler os dados de entrada do buffer onde eles estiverem armazenados e de acordo com a informação que receber na fila enviada pela Thread\_In\_IHM ou enviar os dados sem mudança para o buffer de saída disponível ou filtrar os dados com a frequência especificada e depois enviá-los para o buffer disponível. Sua prioridade é 1\.  
@@ -379,7 +379,7 @@ Apesar da Thread\_Filtro não ficar bloqueada esperando a mensagem da fila, ela 
 
 ## TIMER
 
-Na nossa solução faremos o uso do Timer0A para sincronizar 2 eventos à frequência de amostragem estabelecida. Ele foi configurado para contar 3.750 ciclos do clock da placa, que opera a 120 MHz. Dessa forma, ele gera 32.000 eventos por segundo, correspondendo à frequência de 32 kHz pretendida. 
+Na nossa solução faremos o uso do TIMER0A para sincronizar 2 eventos à frequência de amostragem estabelecida. Ele foi configurado para contar 3.750 ciclos do clock da placa, que opera a 120 MHz. Dessa forma, ele gera 32.000 eventos por segundo, correspondendo à frequência de 32 kHz pretendida. 
 
 A cada vez que ele conta, acontecem duas coisas. A primeira é que ele ativa a conversão analógica-digital, avisando por meio de um gatilho de hardware o ADC0 que nesse momento ele deve amostrar a entrada do sinal de onda que está recebendo, como indicado na Figura 4\. Isso garante que não haja latência de software como foi explicado na pergunta 1\. A segunda coisa que acontece é que ele gera uma interrupção, que executa a função TIMER0A\_Handler, a qual será explicada mais adiante, como indicado na Figura 6\. 
 
@@ -389,7 +389,7 @@ Isso faz com que esses 2 eventos aconteçam sempre na taxa de amostragem, o que 
 
 Na nossa solução, fazemos o uso dos dois ADCs disponíveis na placa. Como a função do ADC é converter um sinal analógico para números digitais discretos, eles são usados nas duas entradas no sistema que vem do “mundo analógico”. 
 
-O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerador de sinais, para um sinal discreto que possa ser utilizado no sistema. Ele foi configurado para receber o sinal do pino PK0, canal 16 (AIN16) e sequenciador SS3, já que ele permite uma única conversão que é o que precisamos. E ele possui o Timer0A como fonte de disparo como comentado anteriormente. O ADC0 armazena o resultado digital de cada amostra na sua FIFO e foi configurado para fazer uma DMA\_req, que fará com que a DMA consuma esse dado antes da próxima amostra ser amostrada. Possui também configurada a interrupção que executa a função AD0SS3\_Handler, a qual será explicada mais adiante. Seu funcionamento é ilustrado na Figura 4\. 
+O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerador de sinais, para um sinal discreto que possa ser utilizado no sistema. Ele foi configurado para receber o sinal do pino PK0, canal 16 (AIN16) e sequenciador SS3, já que ele permite uma única conversão que é o que precisamos. E ele possui o TIMER0A como fonte de disparo como comentado anteriormente. O ADC0 armazena o resultado digital de cada amostra na sua FIFO e foi configurado para fazer uma DMA\_req, que fará com que o uDMA consuma esse dado antes da próxima amostra ser amostrada. Possui também configurada a interrupção que executa a função ADC0SS3\_Handler, a qual será explicada mais adiante. Seu funcionamento é ilustrado na Figura 4\. 
 
  O **ADC1** por outro lado é usado para converter o sinal dos movimentos do Joystick para um sinal discreto que possa ser interpretado pelo sistema. Ele foi configurado para receber os sinais no pino E3 e E4, canal 9 (AIN9) para o eixo x e canal 0 (AIN0) para o eixo y e sequenciador SS1 já que são feitas 2 conversões e ele aceita até 4\. Diferente do ADC0 que é disparado pelo timer, o ADC1 é disparado pelo processador. 
 
@@ -397,17 +397,17 @@ O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerado
 
 Na nossa solução temos o uso de duas interrupções, ISR\_ADC0 e ISR\_TIMER0A.
 
-**ISR\_AD0**: Essa interrupção é executada a cada 100 amostras amostradas na entrada e guardadas ou no buffer principal ou no buffer alternativo. Ela executa a função ADCSS3\_Handler que é responsável por liberar o semáforo sem\_adc\_pronto como mostrado na Figura 5\. Quem está bloqueada esperando por esse semáforo é a Thread\_Filtro com TX\_WAIT\_FOREVER, portanto a cada vez que um dos buffers é preenchido com 100 amostras, a interrupção avisa a Thread\_Filtro que ela pode executar, lendo o buffer que foi preenchido. 
+**ISR\_ADC0**: Essa interrupção é executada a cada 100 amostras amostradas na entrada e guardadas ou no buffer\_principal ou no buffer\_alternativo. Ela executa a função ADC0SS3\_Handler que é responsável por liberar o semáforo sem\_adc\_pronto como mostrado na Figura 5\. Quem está bloqueada esperando por esse semáforo é a Thread\_Filtro com TX\_WAIT\_FOREVER, portanto a cada vez que um dos buffers é preenchido com 100 amostras, a interrupção avisa a Thread\_Filtro que ela pode executar, lendo o buffer que foi preenchido. 
 
-**ISR\_TIMER0A**: Essa interrupção é gerada cada vez que o Timer0A conta, ou seja na taxa de amostragem. Ela executa a função TIMER0A\_Handler, a qual lê o buffer disponível (saidaPWM\_A ou saidaPWM\_B) e escreve no PWM a largura de pulso atual, como mostrado na Figura 6\. 
+**ISR\_TIMER0A**: Essa interrupção é gerada cada vez que o TIMER0A conta, ou seja na taxa de amostragem. Ela executa a função TIMER0A\_Handler, a qual lê o buffer disponível (saidaPWM\_A ou saidaPWM\_B) e escreve no PWM a largura de pulso atual, como mostrado na Figura 6\. 
 
 ## uDMA
 
-Como a função da DMA é transferir dados de um lugar para outro sem ocupar a CPU, na nossa solução ela é responsável por ler a FIFO do ADC0 e transferir automaticamente essa amostra para uma posição na memória RAM, mais conhecida como buffer. Como configuramos a DMA para funcionar em modo ping-pong, ela inicia seus trabalhos transferindo 100 amostras para o buffer\_principal, após isso ela marca esse buffer como cheio (o que informa o ADC0 que é o momento  da interrupção ISR\_AD0) e começa a preencher o buffer\_alternativo com mais 100 amostras. Quando o buffer\_alternativo está cheio (interrupção novamente), ela volta a preencher o buffer\_principal, porque nesse momento o processador já usou os dados que estavam nele, como é explicado no planejamento temporal. Isso se repete durante todo o funcionamento do sistema. Ela é essencial para que o processador possa se concentrar em processar o sinal, porque se não, a cada amostra seria necessário gerar uma interrupção para que o processador recebesse esse dado e fizesse a transferência para o buffer. 
+Como a função do uDMA é transferir dados de um lugar para outro sem ocupar a CPU, na nossa solução ele é responsável por ler a FIFO do ADC0 e transferir automaticamente essa amostra para uma posição na memória RAM, mais conhecida como buffer. Como configuramos o uDMA para funcionar em modo Ping-Pong, ele inicia seus trabalhos transferindo 100 amostras para o buffer\_principal, após isso ele marca esse buffer como cheio (o que informa o ADC0 que é o momento  da interrupção ISR\_ADC0) e começa a preencher o buffer\_alternativo com mais 100 amostras. Quando o buffer\_alternativo está cheio (interrupção novamente), ele volta a preencher o buffer\_principal, porque nesse momento o processador já usou os dados que estavam nele, como é explicado no planejamento temporal. Isso se repete durante todo o funcionamento do sistema. Ele é essencial para que o processador possa se concentrar em processar o sinal, porque se não, a cada amostra seria necessário gerar uma interrupção para que o processador recebesse esse dado e fizesse a transferência para o buffer. 
 
 ## PWM
 
-O PWM é responsável por converter os valores digitais das amostras processadas em um sinal de saída cuja tensão média representa esses valores, encerrando a nossa solução. O PWM0 é responsável por manter o sinal de saída, configurado no pino PK4, em nível alto durante o intervalo determinado pelo *duty cycle* e em nível baixo durante o restante do período. O valor do *duty cycle* é atualizado periodicamente pela função TIMER0A\_Handler(), que lê os valores armazenados no buffer de saída e os utiliza para configurar a largura dos pulsos, como comentado anteriormente. Ele é apenas uma parte do DAC, que é complementada pelo filtro passa baixas externo que será colocado na saída, mas que não é considerado como parte do sistema nesse momento. 
+O PWM é responsável por converter os valores digitais das amostras processadas em um sinal de saída cuja tensão média representa esses valores, encerrando a nossa solução. O PWM0 é responsável por manter o sinal de saída, configurado no pino PK4, em nível alto durante o intervalo determinado pelo *duty cycle* e em nível baixo durante o restante do período. O valor do *duty cycle* é atualizado periodicamente pela função TIMER0A\_Handler, que lê os valores armazenados no buffer de saída e os utiliza para configurar a largura dos pulsos, como comentado anteriormente. Ele é apenas uma parte do DAC, que é complementada pelo filtro passa baixas externo que será colocado na saída, mas que não é considerado como parte do sistema nesse momento. 
 
 # Planejamento temporal
 
@@ -427,9 +427,9 @@ O período do bloco $T_b$ define **o prazo máximo** de processamento: cada bloc
 
 **Como garantir a taxa correta e evitar perdas de dados**
 
-1. Amostragem disparada por hardware: O Timer0A dispara diretamente cada conversão do ADC0 a cada 31,25 us por meio do gatilho de hardware disponível no conversor. Isso torna a cadência de entrada de dados invulnerável a atrasos de software ou trocas de contexto do RTOS.  
-2. uDMA em modo *ping-pong*: Ao invés de causar uma interrupção via CPU, a uDMA faz o armazenamento dos dados de entrada e concede à CPU uma janela de 3,125 ms para processar o bloco atual.  
-3. Processamento por blocos e buffer duplo do PWM: Enquanto a interrupção do TIMER0A atualiza o ciclo de trabalho amostra por amostra lendo um bloco já pronto (saidaPWM\_A e B), a Thread\_Filtro escreve no outro buffer, além de que a própria função de filtro tem memória e preserva os últimos estado do filtro, garantindo continuidade da onda na saída.
+1. Amostragem disparada por hardware: O TIMER0A dispara diretamente cada conversão do ADC0 a cada $31{,}25\,\mu\text{s}$ por meio do gatilho de hardware disponível no conversor. Isso torna a cadência de entrada de dados invulnerável a atrasos de software ou trocas de contexto do RTOS.  
+2. uDMA em modo *Ping-Pong*: Ao invés de causar uma interrupção via CPU, o uDMA faz o armazenamento dos dados de entrada e concede à CPU uma janela de 3,125 ms para processar o bloco atual.  
+3. Processamento por blocos e buffer duplo do PWM: Enquanto a interrupção do TIMER0A atualiza o ciclo de trabalho amostra por amostra lendo um bloco já pronto (saidaPWM\_A e saidaPWM\_B), a Thread\_Filtro escreve no outro buffer, além de que a própria função de filtro tem memória e preserva os últimos estado do filtro, garantindo continuidade da onda na saída.
 
 **Sequência dos Eventos**
 
@@ -437,15 +437,15 @@ Temos dois períodos importantes
 
 A cada amostragem $T_s = 31{,}25\,\mu\text{s}$:
 
-1. O Timer0A gera o gatilho de conversão do ADC0.  
+1. O TIMER0A gera o gatilho de conversão do ADC0.  
 2.  Ao término da conversão A/D, o controlador do uDMA transfere o valor de 12 bits para o buffer de entrada (principal ou alternativo) sem o uso da CPU.  
-3. Na função da ISR do Timer0A, a CPU atualiza o ciclo de trabalho do módulo PWM, mantendo a taxa na saída sincronizada com os 32 kHz.
+3. Na função da ISR do TIMER0A, a CPU atualiza o ciclo de trabalho do módulo PWM, mantendo a taxa na saída sincronizada com os 32 kHz.
 
 A cada bloco $T_b = 3{,}125\,\text{ms}$:
 
-1. O uDMA completa os 100 blocos no buffer da entrada atual, chaveia em hardware para outro buffer e dispara a execução da função ADC0SS3\_Handler().  
-2. A função ADC0SS3\_Handler() registra qual buffer ficou pronto, rearma o descritor do Ping-Pong que acabou de encerrar e libera o semáforo sem\_adc\_pronto.  
-3. A Thread\_Filtro sai do estado bloqueado, verifica na fila 1 se ocorreu a solicitação para calcular coeficientes após ação do botão B2, executa o filtro FIR (ou deixa o sinal passar) e escreve no buffer de saída.  
+1. O uDMA completa as 100 amostras no buffer da entrada atual, chaveia em hardware para outro buffer e dispara a execução da função ADC0SS3\_Handler.  
+2. A função ADC0SS3\_Handler registra qual buffer ficou pronto, rearma o descritor do Ping-Pong que acabou de encerrar e libera o semáforo sem\_adc\_pronto.  
+3. A Thread\_Filtro sai do estado bloqueado, verifica na fila1 se ocorreu a solicitação para calcular coeficientes após ação do botão B2, executa o filtro FIR (ou deixa o sinal passar) e escreve no buffer de saída.  
 4. Finalizado com o bloco, a Thread\_Filtro volta a dormir no semáforo, deixando a CPU livre para interagir com a IHM na Thread\_In\_IHM e Thread\_Tela até o término do bloco.
 
 **Atualização da frequência de corte:**
@@ -454,8 +454,7 @@ Para não consumir tempo de CPU fazendo cálculos de parametrização, salvamos 
 
 **Número de Taps:**
 
-Optou-se por 51 taps pelo equilíbrio entre seletividade e tempo real: o custo de $\approx 0{,}699\,\text{ms}$ ocupa apenas cerca de 22,4% do orçamento de 3,125 ms por bloco (deixando folga para as ISRs e a IHM), enquanto o comprimento ímpar assegura fase linear com atraso inteiro (25  
-25 amostras) e permite armazenar apenas metade simétrica dos coeficientes em na memória Flash para ter um tempo mais rápido na troca da frequência de corte**.**
+Optou-se por 51 taps pelo equilíbrio entre seletividade e tempo real: o custo de $\approx 0{,}699\,\text{ms}$ ocupa apenas cerca de 22,4% do orçamento de 3,125 ms por bloco (deixando folga para as ISRs e a IHM), enquanto o comprimento ímpar assegura fase linear com atraso inteiro (25 amostras) e permite armazenar apenas metade simétrica dos coeficientes na memória Flash para ter um tempo mais rápido na troca da frequência de corte.
 
 **Orçamento de tempo** 
 
@@ -463,17 +462,17 @@ Considerando então os fatos acima, podemos estabelecer um orçamento de tempo a
 
 * Orçamento Total disponível: $T_b = 3{,}125\,\text{ms}$.  
 * Captura das 100 amostras (ADC0 + uDMA): é feito por hardware, então não gasta nenhuma parcela de tempo do processador.  
-* Filtragem FIR(51 taps): Consome aproximadamente 0,699 ms, medidos nos teste do filtro.
+* Filtragem FIR(51 taps): Consome aproximadamente 0,699 ms, medidos nos testes do filtro.
 
 Com isso temos uma margem de tempo total de $3{,}125 - 0{,}699 = 2{,}426\,\text{ms}$ para comportar as demais atividades necessárias para as outras tarefas. Considerando que temos a parte mais pesada de processamento já calculada, ficamos com uma margem otimista de 77,6% de tempo para realizar as seguintes tarefas, que são simples:
 
-* 100 execuções curtas da função TIMER0A\_Handler() para atualizar o duty cycle.  
-* 1 execução do bloco na função ADC0SS3\_Handler().  
+* 100 execuções curtas da função TIMER0A\_Handler para atualizar o duty cycle.  
+* 1 execução do bloco na função ADC0SS3\_Handler.  
 * A conversão de deslocamento DC e escala do bloco de 100 amostras na Thread\_Filtro.   
 * Overhead de escalonamento e execução das fatias de tempo para a Thread\_In\_IHM e Thread\_Tela.  
 * A atualização pontual do vetor dos coeficientes do filtro a partir da tabela em Flash quando o usuário confirma uma nova frequência de corte.
 
-**Conclusão:** Mostramos principalmente que é possível montar o sistema de forma a sincronizar as informações de entrada com a filtrada na saída com a ajuda dos buffers auxiliares, do uso do uDMA em ping pong e do uso de buffers auxiliares na escrita do PWM, tudo isso coordenado pelo TIMER0A. Um diagrama de tempo abaixo mostra isso aliado às margens de orçamento de tempo disponíveis para cada tarefa.
+**Conclusão:** Mostramos principalmente que é possível montar o sistema de forma a sincronizar as informações de entrada com a filtrada na saída com a ajuda dos buffers auxiliares, do uso do uDMA em Ping-Pong e do uso de buffers auxiliares na escrita do PWM, tudo isso coordenado pelo TIMER0A. Um diagrama de tempo abaixo mostra isso aliado às margens de orçamento de tempo disponíveis para cada tarefa.
 
 **Diagrama de tempo**
 
@@ -483,11 +482,11 @@ O diagrama de tempo abaixo exemplifica a dinâmica descrita:
 
 # Planejamento de Escalonamento
 
-Definidos os prazos para as temporizações da seção de planejamento temporal, destacando a necessidade de conclusão da filtragem de cada bloco dentro da janela de $T_b = 3{,}125\,\text{ms}$ e atualizar o PWM sem atraso a cada $T_s = 31{,}25\,\mu\text{s}$, o escalonamento das threads via ThreadX e a configuração de hierarquia de interrupção no NVIC servem para para garantir o cumprimento desses prazos. Para isso, faremos da seguinte forma:
+Definidos os prazos para as temporizações da seção de planejamento temporal, destacando a necessidade de conclusão da filtragem de cada bloco dentro da janela de $T_b = 3{,}125\,\text{ms}$ e atualizar o PWM sem atraso a cada $T_s = 31{,}25\,\mu\text{s}$, o escalonamento das threads via ThreadX e a configuração de hierarquia de interrupção no NVIC servem para garantir o cumprimento desses prazos. Para isso, faremos da seguinte forma:
 
-Thread\_Filtro (prioridade 1\) \- Processamento DSP: essa thread é disparada pelo semáforo sem\_adc\_pronto e a cada 100 amostras, tendo um prazo mais rígido de $T_b = 3{,}125\,\text{ms}$, que é o tempo o qual um bloco fica sempre pronto, ele preemptada imediatamente sob qualquer outra thread, ou seja, sempre quando há novos blocos a serem atendidos, essa thread é sempre escolhida de maneira rígida.
+Thread\_Filtro (prioridade 1\) \- Processamento DSP: essa thread é disparada pelo semáforo sem\_adc\_pronto e a cada 100 amostras, tendo um prazo mais rígido de $T_b = 3{,}125\,\text{ms}$, que é o tempo o qual um bloco fica pronto, ele preempta imediatamente sob qualquer outra thread, ou seja, sempre quando há novos blocos a serem atendidos, essa thread é sempre escolhida de maneira rígida.
 
-Thread\_In\_IHM (prioridade 2\) \- Leitura da interface IHM: realiza a varredura dos botões e do joystick a cada 200ms, essa thread tem prioridade média.
+Thread\_In\_IHM (prioridade 2\) \- Leitura da interface IHM: realiza a varredura dos botões e do joystick a cada 200 ms, essa thread tem prioridade média.
 
 Thread\_Tela (prioridade 3)- Atualização do display via SPI pode levar vários milissegundos \- mais longa que o próprio período de processamento do bloco ($T_b$). Porém, como essa thread tem uma prioridade menor que as outras, o desenho na tela é fatiado ao longo da margem de tempo distribuído entre as interrupções e serviços do sistema.
 
@@ -495,9 +494,9 @@ Thread\_Tela (prioridade 3)- Atualização do display via SPI pode levar vários
 
 Na arquitetura do Cortex-M4 e pelas regras do ThreadX, prioridades de hardware possuem precedência absoluta sobre as threads, temos duas interrupções principais:
 
-TIMER0A\_Handler (prioridade 3): ISR de maior prioridade, ela dispara a cada 31,25 us para atualizar o ciclo de trabalho, como ela possui maior prioridade, o sistema não terá atraso na hora de fazer a reconstrução da onda.
+TIMER0A\_Handler (prioridade 3): ISR de maior prioridade, ela dispara a cada $31{,}25\,\mu\text{s}$ para atualizar o ciclo de trabalho, como ela possui maior prioridade, o sistema não terá atraso na hora de fazer a reconstrução da onda.
 
-ADC0SS3\_Handler(prioridade 4): ISR de menor prioridade, dispara uma vez a cada 3,125 ms ao fim do bloco do uDMA. Como o hardware possui dois buffers em comutação, a ISR tolera uma latência maior sem risco de perder amostras.
+ADC0SS3\_Handler (prioridade 4): ISR de menor prioridade, dispara uma vez a cada 3,125 ms ao fim do bloco do uDMA. Como o hardware possui dois buffers em comutação, a ISR tolera uma latência maior sem risco de perder amostras.
 
 # 
 
