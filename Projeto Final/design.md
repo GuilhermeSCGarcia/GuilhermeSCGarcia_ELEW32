@@ -333,7 +333,7 @@ A imagem 2 apresenta a única tela do sistema Filtro Passa Baixas Parametrizado 
 
 Foi escolhido não indicar o passo nem a forma específica de movimentar o Joystick (a qual já é indicada simbolicamente pelas setas ao redor da frequência) para melhorar a visualização da interface, evitando um aglomerado desnecessário de informações. Quando a frequência chega no seu valor limite, o símbolo deixa de ser \<\< \>\> para ser \[ 200 \>\> ou \<\< 10000 \]  indicando que o limite foi alcançado. 
 
-![interface.png](interface.png) 
+![interface.png](interface.png.jpeg) 
 Figura 2 \- Interface
 
 # Diagrama UML e Projeto (design) da solução
