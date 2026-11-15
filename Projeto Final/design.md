@@ -301,7 +301,7 @@ $x_2(t) = \sin(2\pi \cdot 6000t)$
 Exp 3: Sinal Composto pela soma dos experimentos 1 e 2 .
 
 $x_3(t) = \sin(2\pi \cdot 500t) + 0{,}5\sin(2\pi \cdot 6000t)$   
-![][image1]  
+![formas_de_onda_fc_2000Hz.png](formas_de_onda_fc_2000Hz.png)  
 Figura 1 \- Experimentos de filtragem
 
 Como podemos observar nos gráficos, para o primeiro experimento, a senoide de 500 Hz manteve sua amplitude intacta, apenas com uma defasagem natural do filtro. No segundo experimento temos um sinal com um frequência 6000 Hz que teve sua faixa de frequência totalmente atenuada. Por fim, no terceiro temos um sinal composto pelas duas frequências dos experimentos anteriores, com a frequência mais alta de 6000 Hz totalmente atenuada, mantendo a componente de 500 Hz defasada, mostrando que o filtro cumpre seu papel com a atenuação desejada.
@@ -478,7 +478,7 @@ Com isso temos uma margem de tempo total de $3{,}125 - 0{,}699 = 2{,}426\,\text{
 
 O diagrama de tempo abaixo exemplifica a dinâmica descrita:
 
-**![][image7]**
+![diagrama_temporal_gantt.png](diagrama_temporal_gantt.png)
 
 # Planejamento de Escalonamento
 
