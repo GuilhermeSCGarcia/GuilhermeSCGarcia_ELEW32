@@ -333,18 +333,18 @@ A imagem 2 apresenta a única tela do sistema Filtro Passa Baixas Parametrizado 
 
 Foi escolhido não indicar o passo nem a forma específica de movimentar o Joystick (a qual já é indicada simbolicamente pelas setas ao redor da frequência) para melhorar a visualização da interface, evitando um aglomerado desnecessário de informações. Quando a frequência chega no seu valor limite, o símbolo deixa de ser \<\< \>\> para ser \[ 200 \>\> ou \<\< 10000 \]  indicando que o limite foi alcançado. 
 
-![][image2]  
+![interface.png](interface.png) 
 Figura 2 \- Interface
 
 # Diagrama UML e Projeto (design) da solução
 
-![][image3]  
+![diagrama_componentes.png](diagrama_componentes.png)
 Figura 3 \- Diagrama de componentes do sistema  
-![][image4]  
+![sequencia1.jpeg](sequencia1.jpeg)
 Figura 4 \- Diagrama de sequência parte 1  
-![][image5]  
+![sequencia2.jpeg](sequencia2.jpeg)
 Figura 5 \- Diagrama de sequência parte 2  
-![][image6]  
+![sequencia3.jpeg](sequencia3.jpeg)
 Figura 6 \- Diagrama de sequência parte 3
 
 Agora, descreveremos o planejamento da solução, representado nos diagramas de componentes e de sequência.
