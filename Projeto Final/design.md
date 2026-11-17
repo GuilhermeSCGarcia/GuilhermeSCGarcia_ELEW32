@@ -1,13 +1,13 @@
 # Documentação de Projeto – Parte 2 Design e Estudo da Plataforma
 
-Projeto: Filtro Passa-Baixas Parametrizado  
+Projeto: Sistema de Filtro Parametrizado  
 Autores: Guilherme de Souza Carneiro Garcia e Laura Knoll Garcia de Oliveira
 
 Versão: Nov-2026
 
 # Introdução
 
-O presente documento detalha o estudo da plataforma e as escolhas de design para o sistema de Filtro Passa-Baixas Parametrizado do Projeto Final da disciplina de Sistemas Embarcados. Nele são explicados o estudo que foi feito do hardware e do software para que pudesse ser realizado o design da solução que atendesse aos requisitos do documento 1, o detalhamento do funcionamento da interface humano-máquina, e os planejamentos temporais e de escalonamento que garantem o funcionamento do sistema. 
+O presente documento detalha o estudo da plataforma e as escolhas de design para o Sistema de Filtro Parametrizado  do Projeto Final da disciplina de Sistemas Embarcados. Nele são explicados o estudo que foi feito do hardware e do software para que pudesse ser realizado o design da solução que atendesse aos requisitos do documento 1, o detalhamento do funcionamento da interface humano-máquina, e os planejamentos temporais e de escalonamento que garantem o funcionamento do sistema. 
 
 # Estudo da Plataforma de HW e de SW
 
@@ -280,13 +280,15 @@ A escolha feita para o projeto foi a função de filtro FIR arm\_fir\_f32 pelos 
 
 + Uso da FPU em hardware pela placa Tiva: a placa possui um processador Cortex-M4 com unidade de ponto flutuante de precisão simples e instruções MAC. A versão de \_f32 consegue usufruir diretamente dessas características.  
 + Fase linear e preservação da forma de onda: Por causa dos coeficientes simétricos, o filtro FIR apresenta fase linear na banda passante, garantindo atraso de grupo constante para todas as componentes de frequência. Em sinais compostos ou não senoidais, isso preserva a forma de onda original sem desvios de fase não-linear.  
-+ Estabilidade na parametrização em tempo real: Como o sistema permite que o usuário altere a frequência de corte $f_c$, o filtro FIR oferece estabilidade garantida em qualquer transição de coeficientes, sem risco de alguma oscilação transitória associada a polos de realimentação.
++ Estabilidade na parametrização em tempo real: Como o sistema permite que o usuário altere a frequência de corte $f_c$ para FPB e FPA, e a frequência de corte inferior e superior para o filtro Passa Faixas, o filtro FIR oferece estabilidade garantida em qualquer transição de coeficientes, sem risco de alguma oscilação transitória associada a polos de realimentação.
 
-Além disso, como a taxa de amostragem é fixa e os coeficientes são densos, dispensamos funções como FIR Decimator/Interpolator e Sparse. Como vamos aplicar um tipo específico de filtragem (passa baixas/parametrizável) descartamos filtros que servem para outros propósitos como o LMS/NLMS, Levinson-Durbin, Convolução e Correlação, e embora o filtro IIR consuma menos ciclos, a frequência de 120 MHz do Cortex-M4 permite fazer mais cálculos para entregar um sinal com maior fidelidade sem prejudicar a amostragem do ADC e o processamento do sinal.
+Além disso, como a taxa de amostragem é fixa e os coeficientes são densos, dispensamos funções como FIR Decimator/Interpolator e Sparse. Como vamos aplicar um tipo específico de filtragem (passa baixas,altas e passa faixas/parametrizável) descartamos filtros que servem para outros propósitos como o LMS/NLMS, Levinson-Durbin, Convolução e Correlação, e embora o filtro IIR consuma menos ciclos, a frequência de 120 MHz do Cortex-M4 permite fazer mais cálculos para entregar um sinal com maior fidelidade sem prejudicar a amostragem do ADC e o processamento do sinal.
 
 **EXPERIMENTOS**
 
-Para verificar o desempenho do filtro escolhido, foram feitos alguns testes com a biblioteca executando um código auxiliar na placa Tiva com alguns sinais gerados sinteticamente. Para isso foi gerado um sinal contínuo com 300 amostras utilizando a função arm\_sin\_f32 da biblioteca arm\_math.h com 51 taps, que entregam a atenuação desejada, dividido em 3 blocos consecutivos de 100 amostras e frequência de amostragem de 32 kHz e plotado o resultado final das últimas 100 amostras (terceiro bloco) para observar a resposta do filtro sem a parte de transição.
+Para verificar o desempenho dos filtros escolhidos, foram feitos alguns testes com a biblioteca executando um código auxiliar na placa Tiva com alguns sinais gerados sinteticamente. Para isso foi gerado um sinal contínuo com 300 amostras utilizando a função arm\_sin\_f32 da biblioteca arm\_math.h com 101 taps (janela de Hamming e recálculo dinâmico dos coeficientes), que entregam a atenuação desejada, dividido em 3 blocos consecutivos de 100 amostras e frequência de amostragem de 32 kHz e plotado o resultado final das últimas 100 amostras (terceiro bloco) para observar a resposta do filtro sem a parte de transição.
+
+**1. Filtro Passa-Baixas (FPB)**
 
 Os resultados de um experimento com uma frequência de corte de $f_c = 2000$ Hz analisando 3 tipos de sinais são:
 
@@ -301,14 +303,39 @@ $x_2(t) = \sin(2\pi \cdot 6000t)$
 Exp 3: Sinal Composto pela soma dos experimentos 1 e 2 .
 
 $x_3(t) = \sin(2\pi \cdot 500t) + 0{,}5\sin(2\pi \cdot 6000t)$   
-![formas_de_onda_fc_2000Hz.png](formas_de_onda_fc_2000Hz.png)  
-Figura 1 \- Experimentos de filtragem
+![formas_de_onda_FPB_101taps.png](formas_de_onda_FPB_101taps.png)  
+Figura 1a \- Experimentos de filtragem Passa-Baixas (FPB)
 
-Como podemos observar nos gráficos, para o primeiro experimento, a senoide de 500 Hz manteve sua amplitude intacta, apenas com uma defasagem natural do filtro. No segundo experimento temos um sinal com um frequência 6000 Hz que teve sua faixa de frequência totalmente atenuada. Por fim, no terceiro temos um sinal composto pelas duas frequências dos experimentos anteriores, com a frequência mais alta de 6000 Hz totalmente atenuada, mantendo a componente de 500 Hz defasada, mostrando que o filtro cumpre seu papel com a atenuação desejada.
+Como podemos observar nos gráficos, para o experimento 1, a senoide de 500 Hz manteve sua amplitude intacta, apenas com uma defasagem natural do filtro. No experimento 2 temos um sinal com um frequência 6000 Hz que teve sua faixa de frequência totalmente atenuada. Por fim, no experrimento 3 temos um sinal composto pelas duas frequências dos experimentos anteriores, com a frequência mais alta de 6000 Hz totalmente atenuada, mantendo a componente de 500 Hz defasada, mostrando que o filtro cumpre seu papel com a atenuação desejada.
 
-**Tempo de Execução e Tamanho do Bloco de Amostras:**
+**2. Filtro Passa-Altas (FPA)**
 
-Usando o registrador contador de ciclos nas rodagens do experimento,  a função arm\_fir\_f32 com 51 taps com 1 bloco de 100 amostras durou aproximadamente 0,699 ms (83912 ciclos) para concluir o processamento do bloco. 
+Os mesmos 3 sinais ($x_1$, $x_2$ e $x_3$) foram aplicados ao Filtro Passa-Altas com frequência de corte $f_c = 2000$ Hz, correspondendo aos experimentos 4 (500 Hz), 5 (6000 Hz) e 6 (500 Hz + 6000 Hz):
+
+![formas_de_onda_FPA_101taps.png](formas_de_onda_FPA_101taps.png)  
+Figura 1b \- Experimentos de filtragem Passa-Altas (FPA)
+
+Nos gráficos do FPA observa-se o comportamento complementar ao FPB: no experimento 4, a senoide de 500 Hz foi totalmente atenuada; no experimento 5, a senoide de 6000 Hz manteve sua amplitude (~1000 mV); e no experimento 6, a componente de 500 Hz foi removida do sinal composto, preservando apenas a componente de 6000 Hz com sua amplitude original de 0,5 (~500 mV).
+
+**3. Filtro Passa-Faixa (FPF)**
+
+Para validar o Filtro Passa-Faixa com banda passante de $f_{c1} = 2000$ Hz a $f_{c2} = 5000$ Hz, foi gerado um sinal composto por 3 frequências (500 Hz abaixo da banda, 3500 Hz dentro da banda e 8000 Hz acima da banda):
+
+$x_7(t) = 0{,}5\sin(2\pi \cdot 500t) + \sin(2\pi \cdot 3500t) + 0{,}5\sin(2\pi \cdot 8000t)$   
+![formas_de_onda_FPF_101taps.png](formas_de_onda_FPF_101taps.png)  
+Figura 1c \- Experimentos de filtragem Passa-Faixa (FPF)
+
+Como esperado, as componentes fora da banda passante (500 Hz e 8000 Hz) foram rejeitadas, isolando na saída a senoide de 3500 Hz com amplitude preservada (~1000 mV).
+
+**Tempo de Execução, Recálculo de Coeficientes e Tamanho do Bloco de Amostras:**
+
+Usando o registrador contador de ciclos nas rodagens do experimento, a função arm\_fir\_f32 com 101 taps e 1 bloco de 100 amostras durou aproximadamente 0,863 ms (103679 ciclos) para concluir o processamento do bloco nos três tipos de filtro (FPB, FPA e FPF).
+
+Para o recálculo dinâmico dos 101 coeficientes (calculando metade dos taps e copiando por simetria), os tempos medidos foram:
+
+* Passa-Baixas (FPB): 24782 ciclos (~206 $\mu\text{s}$).
+* Passa-Altas (FPA): 24500 ciclos (~204 $\mu\text{s}$).
+* Passa-Faixa (FPF): 60528 ciclos (~504 $\mu\text{s}$).
 
 ## Perguntas
 
@@ -429,7 +456,7 @@ O período do bloco $T_b$ define **o prazo máximo** de processamento: cada bloc
 
 1. Amostragem disparada por hardware: O TIMER0A dispara diretamente cada conversão do ADC0 a cada $31{,}25\,\mu\text{s}$ por meio do gatilho de hardware disponível no conversor. Isso torna a cadência de entrada de dados invulnerável a atrasos de software ou trocas de contexto do RTOS.  
 2. uDMA em modo *Ping-Pong*: Ao invés de causar uma interrupção via CPU, o uDMA faz o armazenamento dos dados de entrada e concede à CPU uma janela de 3,125 ms para processar o bloco atual.  
-3. Processamento por blocos e buffer duplo do PWM: Enquanto a interrupção do TIMER0A atualiza o ciclo de trabalho amostra por amostra lendo um bloco já pronto (saidaPWM\_A e saidaPWM\_B), a Thread\_Filtro escreve no outro buffer, além de que a própria função de filtro tem memória e preserva os últimos estado do filtro, garantindo continuidade da onda na saída.
+3. Processamento por blocos e buffer duplo do PWM: Enquanto a interrupção do PWM0 atualiza o ciclo de trabalho amostra por amostra lendo um bloco já pronto (saidaPWM\_A e saidaPWM\_B), a Thread\_Filtro escreve no outro buffer, além de que a própria função de filtro tem memória e preserva os últimos estado do filtro, garantindo continuidade da onda na saída.
 
 **Sequência dos Eventos**
 
@@ -439,7 +466,7 @@ A cada amostragem $T_s = 31{,}25\,\mu\text{s}$:
 
 1. O TIMER0A gera o gatilho de conversão do ADC0.  
 2.  Ao término da conversão A/D, o controlador do uDMA transfere o valor de 12 bits para o buffer de entrada (principal ou alternativo) sem o uso da CPU.  
-3. Na função da ISR do TIMER0A, a CPU atualiza o ciclo de trabalho do módulo PWM, mantendo a taxa na saída sincronizada com os 32 kHz.
+3. Na função da ISR do PWM0, a CPU atualiza o ciclo de trabalho do módulo PWM, mantendo a taxa na saída sincronizada com os 32 kHz.
 
 A cada bloco $T_b = 3{,}125\,\text{ms}$:
 
@@ -448,13 +475,10 @@ A cada bloco $T_b = 3{,}125\,\text{ms}$:
 3. A Thread\_Filtro sai do estado bloqueado, verifica na fila1 se ocorreu a solicitação para calcular coeficientes após ação do botão B2, executa o filtro FIR (ou deixa o sinal passar) e escreve no buffer de saída.  
 4. Finalizado com o bloco, a Thread\_Filtro volta a dormir no semáforo, deixando a CPU livre para interagir com a IHM na Thread\_In\_IHM e Thread\_Tela até o término do bloco.
 
-**Atualização da frequência de corte:**
 
-Para não consumir tempo de CPU fazendo cálculos de parametrização, salvamos os coeficientes de cada frequência de corte (em passos de 100 Hz) que ficam armazenados em uma tabela compacta em memória Flash, quando o usuário do sistema apertar o botão para confirmar a troca de frequência, o sistema não precisará fazer esse cálculo, basta que a Thread\_Filtro leia a requisição da fila e copie os valores armazenados para o filtro.
+**Atualização da frequência de corte: Número de Taps:**
 
-**Número de Taps:**
-
-Optou-se por 51 taps pelo equilíbrio entre seletividade e tempo real: o custo de $\approx 0{,}699\,\text{ms}$ ocupa apenas cerca de 22,4% do orçamento de 3,125 ms por bloco (deixando folga para as ISRs e a IHM), enquanto o comprimento ímpar assegura fase linear com atraso inteiro (25 amostras) e permite armazenar apenas metade simétrica dos coeficientes na memória Flash para ter um tempo mais rápido na troca da frequência de corte.
+Optou-se por 101 taps para ter um equilíbrio entre o uso do processador o custo de $\approx 0{,}863\,\text{ms}$ ocupa apenas cerca de 27,6% do orçamento de 3,125 ms por bloco, e o resto para interação com o usuário e atualização do duty cycle. Como a atualização da frequência de corte implica um novo formato para a forma de onda, seu tempo de calculo não considera a chegada de novos blocos, assim o sistema pode levar o tempo necessário para fazer os calculos do filtro sem depender de novos sinais, e como vimos nos experimentos, o tempo máximo para recalcular os coeficientes (taps) do filtro é no máximo(passa faixas) é de 504us, que para o usuário final é imperceptível.
 
 **Orçamento de tempo** 
 
@@ -462,15 +486,15 @@ Considerando então os fatos acima, podemos estabelecer um orçamento de tempo a
 
 * Orçamento Total disponível: $T_b = 3{,}125\,\text{ms}$.  
 * Captura das 100 amostras (ADC0 + uDMA): é feito por hardware, então não gasta nenhuma parcela de tempo do processador.  
-* Filtragem FIR(51 taps): Consome aproximadamente 0,699 ms, medidos nos testes do filtro.
+* Filtragem FIR(101 taps): Consome aproximadamente 0,863 ms, medidos nos testes do filtro.
 
-Com isso temos uma margem de tempo total de $3{,}125 - 0{,}699 = 2{,}426\,\text{ms}$ para comportar as demais atividades necessárias para as outras tarefas. Considerando que temos a parte mais pesada de processamento já calculada, ficamos com uma margem otimista de 77,6% de tempo para realizar as seguintes tarefas, que são simples:
+Com isso temos uma margem de tempo total de $3{,}125 - 0{,}863 = 2{,}226\,\text{ms}$ para comportar as demais atividades necessárias para as outras tarefas. Considerando que temos a parte mais pesada de processamento já calculada, ficamos com uma margem otimista de 72,4% de tempo para realizar as seguintes tarefas, que são simples:
 
-* 100 execuções curtas da função TIMER0A\_Handler para atualizar o duty cycle.  
+* 500 execuções curtas da ISR PWM0\_Handler para atualizar o duty cycle que acontecem a 106Hz.  
 * 1 execução do bloco na função ADC0SS3\_Handler.  
 * A conversão de deslocamento DC e escala do bloco de 100 amostras na Thread\_Filtro.   
 * Overhead de escalonamento e execução das fatias de tempo para a Thread\_In\_IHM e Thread\_Tela.  
-* A atualização pontual do vetor dos coeficientes do filtro a partir da tabela em Flash quando o usuário confirma uma nova frequência de corte.
+* A atualização pontual do vetor dos coeficientes do filtro selecionado ou a mmudança do tipo de filtro
 
 **Conclusão:** Mostramos principalmente que é possível montar o sistema de forma a sincronizar as informações de entrada com a filtrada na saída com a ajuda dos buffers auxiliares, do uso do uDMA em Ping-Pong e do uso de buffers auxiliares na escrita do PWM, tudo isso coordenado pelo TIMER0A. Um diagrama de tempo abaixo mostra isso aliado às margens de orçamento de tempo disponíveis para cada tarefa.
 
