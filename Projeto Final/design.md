@@ -351,23 +351,23 @@ Sim. Assim como o timer, o ADC consegue avisar que sua conversão foi concluída
 
 # Detalhamento da IHM
 
-A imagem 2 apresenta a primeira tela sistema Filtro Parametrizado, a tela de parametrização que tem como função permitir a entrada de parâmetros específicos desse filtro por parte do usuário. Nela existem 4 entradas de dados: 
+A imagem 2 apresenta a primeira tela sistema Filtro Parametrizado, a tela de parametrização em três momentos diferente. Essa tela tem como função permitir a entrada de parâmetros específicos desse filtro por parte do usuário. Nela existem 4 entradas de dados: 
 
 1. B1: Corresponde ao botão da BoosterPack denominado S1. Esse botão é responsável por ligar ou desligar a filtragem, alterando se o usuário espera ver a entrada filtrada ou não na saída. 
-2. JOY: Corresponde ao joystick da BoosterPack e é responsável por mudar a frequência de corte do sistema. Como indicado pelas setas \<\< \>\> no valor da frequência atual, o usuário pode movimentar o dispositivo para a esquerda para aumentar em 100 Hz a frequência e para a direita para diminuir em 100 Hz a frequência.
+2. JOY: Corresponde ao joystick da BoosterPack e é responsável por mudar a frequência de corte do sistema. Como indicado pelas setas \<\< \>\> no valor da frequência atual, o usuário pode movimentar o dispositivo para a direita para aumentar em 100 Hz a frequência e para a esquerda para diminuir em 100 Hz a frequência.
 3. BJOY: Corresponde ao botão do Joystick da BoosterPack e é responsável por mudar o tipo de filtro que é aplicado. Diferente dos outros, esse botão leva o usuário para uma segunda tela, que é apresentada na imagem 3. 
-4. B2: Corresponde ao botão da BoosterPack denominado S2. Esse botão é responsável por confirmar os parâmetros atuais na imagem, e começar o processamento. Se o sistema está funcionando, o texto em B2 é “confirmar”. Imediatamente depois de apertar o botão B2 o seu texto é substituído por “Aplicando parâmetros” e em 2 segundos (valor ainda será testado) retorna a “confirmar” para que o usuário espere um tempo antes de tentar reconfigurar o filtro.   
+4. B2: Corresponde ao botão da BoosterPack denominado S2. Esse botão é responsável por confirmar os parâmetros atuais na imagem, e começar o processamento. Se o sistema está funcionando, o texto em B2 é “confirmar”. Imediatamente depois de apertar o botão B2 o seu texto é substituído por “Aplicando parâmetros” e em 2 segundos vai para "editar" para que o usuário possa escolher reconfigurar o filtro novamente.   
 
 Na imagem 3, vemos a segunda tela do sistema, a qual é responsável por escolher o tipo de filtro entre passa baixas, passa altas e passa faixa. Nessa tela temos 2 entradas de dados:
 
 1. JOY: Aqui o Joystick deve ser movimentado para cima e para baixo para alternar entre os três tipos.
 2. BJOY : Quando o usuário estiver com o filtro desejado selecionado, ele deve apertar o botão do joystick, que selecionará o filtro e o levará novamente para a tela de parametrização do filtro correspondente. 
 
-Para o filtro passa altas, a interface é idêntica a do filtro passa baixas, mudando apenas o título e o significado da frequência de corte. Já o filtro passa faixa possui a particularidade de ter duas frequências a serem escolhidas, então o usuário deve mexendo o joystick para cima e para baixa escolher se quer mudar a frequência de corte superior ou inferior e mexendo para a direita ou para a esquerda mudar o valor da frequência selecionada, como mostrado na imagem 4.  
+Para o filtro passa altas, a interface é idêntica a do filtro passa baixas, mudando apenas o título e o significado da frequência de corte como mostrado no imagem 2. Já o filtro passa faixa possui a particularidade de ter duas frequências a serem escolhidas, então o usuário deve mexendo o joystick para cima e para baixa escolher se quer mudar a frequência de corte superior ou inferior e mexendo para a direita ou para a esquerda mudar o valor da frequência selecionada, como mostrado na imagem 4.  
 
 É indicado o sentido que o usuário deve movimentar o joystick por setas \< \> para movimentação horizontal ou \^\v para movimentação vertical. O valor atual é representado por uma cor amarela, para que quando existe mais de uma variável parametrizável, ele saiba o que está modificando a cada momento. Quando a frequência chega no seu valor limite, o símbolo deixa de ser \<\< \>\> para ser \[ 200 \>\> ou \<\< 10000 \]  indicando que o limite foi alcançado. O passo não é indicado na interface por falta de espaço útil na tela. 
 
-![pb.png](pb.png.jpeg) 
+![pb.png](pb.png) 
 Figura 2 \- Interface Passa Baixas e Passa Altas
 
 ![seleciona.png](seleciona.png) 
@@ -380,11 +380,11 @@ Figura 4 \- Interface Passa Faixa
 
 ![diagrama_componentes.png](diagrama_componentes.png)
 Figura 3 \- Diagrama de componentes do sistema  
-![sequencia1.jpeg](sequencia1.jpeg)
+![sequencia1.png](sequencia1.png)
 Figura 4 \- Diagrama de sequência parte 1  
-![sequencia2.jpeg](sequencia2.jpeg)
+![sequencia2.jpeg](sequencia2.png)
 Figura 5 \- Diagrama de sequência parte 2  
-![sequencia3.jpeg](sequencia3.jpeg)
+![sequencia3.jpeg](sequencia3.png)
 Figura 6 \- Diagrama de sequência parte 3
 
 Agora, descreveremos o planejamento da solução, representado nos diagramas de componentes e de sequência.
@@ -393,7 +393,7 @@ Agora, descreveremos o planejamento da solução, representado nos diagramas de 
 
 Os dispositivos de hardware externos com os quais o usuário interage diretamente na nossa solução são o joystick, os botões B1 e B2 e a tela.
 
-O **joystick** permite selecionar a frequência de corte do filtro e o tipo do filtro, tornando o sistema parametrizável e atendendo a um dos requisitos estabelecidos. O **botão B1** permite escolher entre visualizar o sinal de entrada pura ou o sinal após a filtragem, o **botão do Joystick** permite entrar na tela para trocar o tipo de filtro e confirmar a escolha, enquanto o **botão B2** é utilizado para confirmar a configuração selecionada na tela de paramatrização e iniciar o processo de filtragem. Por fim, a **tela** apresenta informações sobre o funcionamento do sistema, permitindo que o usuário acompanhe o processo e compreenda os resultados obtidos.
+O **joystick** permite selecionar a frequência de corte do filtro e o tipo do filtro, tornando o sistema parametrizável e atendendo a um dos requisitos estabelecidos. O **botão B1** permite escolher entre visualizar o sinal de entrada puro ou o sinal após a filtragem, o **botão do Joystick** permite entrar na tela para trocar o tipo de filtro e confirmar a escolha, enquanto o **botão B2** é utilizado para confirmar a configuração selecionada na tela de paramatrização e iniciar/pausar o processo de filtragem. Por fim, a **tela** apresenta informações sobre o funcionamento do sistema, permitindo que o usuário acompanhe o processo e compreenda os resultados obtidos.
 
 ## BUFFERS
 
@@ -409,21 +409,21 @@ Para a nossa solução faremos o uso de 3 threads como requisitado para as 3 ati
 
 ## COMUNICAÇÃO INTER-THREAD
 
-A comunicação entre a Thread\_In\_IHM e Thread\_Tela é feita por meio de uma fila de mensagens chamada **fila 0**, onde cada mensagem é uma strcut, que tem como campos um ULONG que deve receber unicamente um dos seguintes valores : ‘ALTERA\_FREQ’, ‘ALTERA\_FILTRO’ ou ‘ALTERA\_CONFIRMA’, o valor da frequência, um valor indicando o tipo do filtro (PB, PA, PF), um valor indicando se o filtro deve ser ativado ou não e um valor indicando se ocorreu a confirmação dos parâmetros. A fila possui capacidade máxima de 25 mensagens. 
+A comunicação entre a Thread\_In\_IHM e Thread\_Tela é feita por meio de uma fila de mensagens chamada **fila 0**, onde cada mensagem é uma struct, que tem como campos um ULONG que deve receber unicamente um dos seguintes valores : ‘ALTERA\_FREQ’, ‘ALTERA\_FILTRO’, ‘ALTERA_ESTADO’ ou ‘ALTERA\_CONFIRMA’, o valor da frequência, um valor indicando o tipo do filtro (PB, PA, PF), um valor indicando se o filtro deve ser ativado ou não e um valor indicando se ocorreu a confirmação dos parâmetros. A fila possui capacidade máxima de 25 mensagens. 
 
-Sempre que ocorre uma movimentação relevante do joystick ou pressionamento do botão 1 ou 2, a Thread\_In\_IHM envia uma mensagem para a Thread\_Tela. A Thread\_Tela por sua vez, fica bloqueada esperando as mensagens da fila 0 pelo parâmetro TX\_WAIT\_FOREVER, e quando ela recebe uma mensagem por exemplo de ‘ALTERA\_FREQ’, ela atualiza na tela o valor recebido como sendo da nova frequência. 
+Sempre que ocorre uma movimentação relevante do joystick, pressionamento do botão 1, 2 ou do botão do joystick, a Thread\_In\_IHM envia uma mensagem para a Thread\_Tela. A Thread\_Tela por sua vez, fica bloqueada esperando as mensagens da fila 0 pelo parâmetro TX\_WAIT\_FOREVER, e quando ela recebe uma mensagem por exemplo de ‘ALTERA\_FREQ’, ela atualiza na tela o valor recebido como sendo da nova frequência. 
    
-A comunicação entre a Thread\_In\_IHM e Thread\_Filtro é feita também por meio de uma fila, a **fila 1**. No entanto diferente da Thread\_Tela que fica bloqueada esperando pela mensagem, a Thread\_Filtro precisa continuar processando o sinal que está chegando, então a cada iteração do loop while a Thread\_Filtro consulta se há alguma mensagem na fila com o parâmetro TX\_NO\_WAIT. A Thread\_In\_IHM só envia uma mensagem para a Thread\_Filtro quando ocorre o pressionamento do botão 2 e os parâmetros selecionados foram de fato confirmados. Se houver essa mensagem, ela atualiza os coeficientes do filtro, se não ela continua o processamento do último bloco recebido. 
+A comunicação entre a Thread\_In\_IHM e Thread\_Filtro é feita também por meio de uma fila, a **fila 1**. No entanto diferente da Thread\_Tela que fica bloqueada esperando pela mensagem, a Thread\_Filtro depois do primeiro start precisa continuar processando o sinal que está chegando até que o usuário decida reconfigurar os parâmetros, então a cada iteração do loop while a Thread\_Filtro consulta se há alguma mensagem na fila com o parâmetro TX\_NO\_WAIT. A Thread\_In\_IHM só envia uma mensagem para a Thread\_Filtro quando ocorre o pressionamento do botão 2 e o usuário quer trocar os parâmetros ou acabou de trocar. Se houver essa mensagem, ou ela pausa a sua execução ou atualiza os coeficientes do filtro e começa a filtrar os dados. 
 
-Apesar da Thread\_Filtro não ficar bloqueada esperando a mensagem da fila, ela passa um tempo considerável "bloqueada" esperando que uma flag seja setada. 
+Apesar da Thread\_Filtro não ficar bloqueada esperando a mensagem da fila, durante a execução ela passa um tempo considerável "bloqueada" esperando que uma flag seja setada. 
 
 ## TIMER
 
-Na nossa solução faremos o uso do TIMER0A para sincronizar 2 eventos à frequência de amostragem estabelecida. Ele foi configurado para contar 3.750 ciclos do clock da placa, que opera a 120 MHz. Dessa forma, ele gera 32.000 eventos por segundo, correspondendo à frequência de 32 kHz pretendida. 
+Na nossa solução faremos o uso do TIMER0A para sincronizar 1 eventos à frequência de amostragem estabelecida. Ele foi configurado para contar 3.750 ciclos do clock da placa, que opera a 120 MHz. Dessa forma, ele gera 32.000 eventos por segundo, correspondendo à frequência de 32 kHz pretendida. 
 
-A cada vez que ele conta, acontecem duas coisas. A primeira é que ele ativa a conversão analógica-digital, avisando por meio de um gatilho de hardware o ADC0 que nesse momento ele deve amostrar a entrada do sinal de onda que está recebendo, como indicado na Figura 4\. Isso garante que não haja latência de software como foi explicado na pergunta 1\. A segunda coisa que acontece é que ele gera uma interrupção, que executa a função TIMER0A\_Handler, a qual será explicada mais adiante, como indicado na Figura 6\. 
+A cada vez que ele conta, é ativada a conversão analógica-digital, avisando por meio de um gatilho de hardware o ADC0 que nesse momento ele deve amostrar a entrada do sinal de onda que está recebendo, como indicado na Figura 4\. Isso garante que não haja latência de software como foi explicado na pergunta 1\.  
 
-Isso faz com que esses 2 eventos aconteçam sempre na taxa de amostragem, o que é bastante importante para a temporização do sistema. 
+Isso faz com que esse evento aconteça sempre na taxa de amostragem, o que é bastante importante para a temporização do sistema. 
 
 ## ADCs
 
@@ -435,11 +435,11 @@ O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerado
 
 ## INTERRUPT SERVICE ROUTINE
 
-Na nossa solução temos o uso de duas interrupções, ISR\_ADC0 e ISR\_TIMER0A.
+Na nossa solução temos o uso de duas interrupções, ISR\_ADC0 e ISR\_PWM.
 
-**ISR\_ADC0**: Essa interrupção é executada a cada 100 amostras amostradas na entrada e guardadas ou no buffer\_principal ou no buffer\_alternativo. Ela executa a função ADC0SS3\_Handler que é responsável por liberar o semáforo sem\_adc\_pronto como mostrado na Figura 5\. Quem está bloqueada esperando por esse semáforo é a Thread\_Filtro com TX\_WAIT\_FOREVER, portanto a cada vez que um dos buffers é preenchido com 100 amostras, a interrupção avisa a Thread\_Filtro que ela pode executar, lendo o buffer que foi preenchido. 
+**ISR\_ADC0**: Essa interrupção é executada a cada 100 amostras amostradas na entrada e guardadas ou no buffer\_principal ou no buffer\_alternativo. Ela executa a função ADC0SS3\_Handler que é responsável por setar a flag "acorda" como mostrado na Figura 5\. Quem está bloqueada esperando por essa flag é a Thread\_Filtro, portanto a cada vez que um dos buffers é preenchido com 100 amostras, a interrupção avisa a Thread\_Filtro que ela pode executar, lendo o buffer que foi preenchido.  
 
-**ISR\_TIMER0A**: Essa interrupção é gerada cada vez que o TIMER0A conta, ou seja na taxa de amostragem. Ela executa a função TIMER0A\_Handler, a qual lê o buffer disponível (saidaPWM\_A ou saidaPWM\_B) e escreve no PWM a largura de pulso atual, como mostrado na Figura 6\. 
+**ISR\_PWM**:
 
 ## uDMA
 
@@ -447,7 +447,7 @@ Como a função do uDMA é transferir dados de um lugar para outro sem ocupar a 
 
 ## PWM
 
-O PWM é responsável por converter os valores digitais das amostras processadas em um sinal de saída cuja tensão média representa esses valores, encerrando a nossa solução. O PWM0 é responsável por manter o sinal de saída, configurado no pino PK4, em nível alto durante o intervalo determinado pelo *duty cycle* e em nível baixo durante o restante do período. O valor do *duty cycle* é atualizado periodicamente pela função TIMER0A\_Handler, que lê os valores armazenados no buffer de saída e os utiliza para configurar a largura dos pulsos, como comentado anteriormente. Ele é apenas uma parte do DAC, que é complementada pelo filtro passa baixas externo que será colocado na saída, mas que não é considerado como parte do sistema nesse momento. 
+O PWM é responsável por converter os valores digitais das amostras processadas em um sinal de saída cuja tensão média representa esses valores, encerrando a nossa solução. O PWM0 é responsável por manter o sinal de saída, configurado no pino PK4, em nível alto durante o intervalo determinado pelo *duty cycle* e em nível baixo durante o restante do período. O valor do *duty cycle* é atualizado periodicamente pela ISR\_PWM, que lê os valores armazenados no buffer de saída e os utiliza para configurar a largura dos pulsos, como comentado anteriormente. Ele é apenas uma parte do DAC, que é complementada pelo filtro passa baixas externo que será colocado na saída, mas que não é considerado como parte do sistema nesse momento. 
 
 # Planejamento temporal
 
@@ -484,9 +484,9 @@ A cada amostragem $T_s = 31{,}25\,\mu\text{s}$:
 A cada bloco $T_b = 3{,}125\,\text{ms}$:
 
 1. O uDMA completa as 100 amostras no buffer da entrada atual, chaveia em hardware para outro buffer e dispara a execução da função ADC0SS3\_Handler.  
-2. A função ADC0SS3\_Handler registra qual buffer ficou pronto, rearma o descritor do Ping-Pong que acabou de encerrar e libera o semáforo sem\_adc\_pronto.  
+2. A função ADC0SS3\_Handler registra qual buffer ficou pronto, rearma o descritor do Ping-Pong que acabou de encerrar e seta a flag.  
 3. A Thread\_Filtro sai do estado bloqueado, verifica na fila1 se ocorreu a solicitação para calcular coeficientes após ação do botão B2, executa o filtro FIR (ou deixa o sinal passar) e escreve no buffer de saída.  
-4. Finalizado com o bloco, a Thread\_Filtro volta a dormir no semáforo, deixando a CPU livre para interagir com a IHM na Thread\_In\_IHM e Thread\_Tela até o término do bloco.
+4. Finalizado com o bloco, a Thread\_Filtro volta a esperar pela flag, deixando a CPU livre para interagir com a IHM na Thread\_In\_IHM e Thread\_Tela até o término do bloco.
 
 
 **Atualização da frequência de corte: Número de Taps:**
