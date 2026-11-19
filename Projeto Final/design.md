@@ -232,21 +232,6 @@ UINT tx\_queue\_send(
     ULONG wait\_option);  
 Envia uma mensagem de source\_ptr para a fila de mensagens especificada.
 
-**SEMAPHORE**  
-UINT tx\_semaphore\_create(  
-    TX\_SEMAPHORE \*semaphore\_ptr,  
-    CHAR \*name\_ptr,   
-    ULONG initial\_count);  
-Cria um semáforo de contagem que começa a contar de initial\_count. 
-
-UINT tx\_semaphore\_get(  
-    TX\_SEMAPHORE \*semaphore\_ptr,  
-    ULONG wait\_option);  
-Recupera uma instância do semáforo de contagem especificado decrementando a contagem. 
-
-UINT tx\_semaphore\_put(TX\_SEMAPHORE \*semaphore\_ptr);  
-Coloca uma instância no semáforo de contagem especificado incrementando a contagem. 
-
 ## Funções de Filtragem
 
 1) Como funcionam as funções de filtro do CMSIS-DSP ?
@@ -351,12 +336,12 @@ Sim. Assim como o timer, o ADC consegue avisar que sua conversão foi concluída
 
 # Detalhamento da IHM
 
-A imagem 2 apresenta a primeira tela sistema Filtro Parametrizado, a tela de parametrização em três momentos diferente. Essa tela tem como função permitir a entrada de parâmetros específicos desse filtro por parte do usuário. Nela existem 4 entradas de dados: 
+A imagem 2 apresenta uma das telas do sistema Filtro Parametrizado, a tela de parametrização em três momentos diferente. Essa tela tem como função permitir a entrada de parâmetros específicos do filtro indicado na parte superior por parte do usuário. Nela existem 4 entradas de dados: 
 
-1. B1: Corresponde ao botão da BoosterPack denominado S1. Esse botão é responsável por ligar ou desligar a filtragem, alterando se o usuário espera ver a entrada filtrada ou não na saída. 
+1. B1: Corresponde ao botão da BoosterPack denominado S1. Esse botão é responsável por ligar ou desligar a filtragem, alterando se o usuário espera ver a entrada filtrada ou não na saída. (Não inicia a filtragem!!)
 2. JOY: Corresponde ao joystick da BoosterPack e é responsável por mudar a frequência de corte do sistema. Como indicado pelas setas \<\< \>\> no valor da frequência atual, o usuário pode movimentar o dispositivo para a direita para aumentar em 100 Hz a frequência e para a esquerda para diminuir em 100 Hz a frequência.
 3. BJOY: Corresponde ao botão do Joystick da BoosterPack e é responsável por mudar o tipo de filtro que é aplicado. Diferente dos outros, esse botão leva o usuário para uma segunda tela, que é apresentada na imagem 3. 
-4. B2: Corresponde ao botão da BoosterPack denominado S2. Esse botão é responsável por confirmar os parâmetros atuais na imagem, e começar o processamento. Se o sistema está funcionando, o texto em B2 é “confirmar”. Imediatamente depois de apertar o botão B2 o seu texto é substituído por “Aplicando parâmetros” e em 2 segundos vai para "editar" para que o usuário possa escolher reconfigurar o filtro novamente.   
+4. B2: Corresponde ao botão da BoosterPack denominado S2. Esse botão é responsável por confirmar os parâmetros atuais na imagem, e começar o processamento. Quando o sistema está pausado, o texto em B2 é “confirmar”. Imediatamente depois de apertar o botão B2 o seu texto é substituído por “Aplicando parâmetros” e em 2 segundos vai para "editar" enquanto o filtro está funcionando, para que o usuário possa escolher reconfigurar o filtro novamente.   
 
 Na imagem 3, vemos a segunda tela do sistema, a qual é responsável por escolher o tipo de filtro entre passa baixas, passa altas e passa faixa. Nessa tela temos 2 entradas de dados:
 
@@ -365,7 +350,7 @@ Na imagem 3, vemos a segunda tela do sistema, a qual é responsável por escolhe
 
 Para o filtro passa altas, a interface é idêntica a do filtro passa baixas, mudando apenas o título e o significado da frequência de corte como mostrado no imagem 2. Já o filtro passa faixa possui a particularidade de ter duas frequências a serem escolhidas, então o usuário deve mexendo o joystick para cima e para baixa escolher se quer mudar a frequência de corte superior ou inferior e mexendo para a direita ou para a esquerda mudar o valor da frequência selecionada, como mostrado na imagem 4.  
 
-É indicado o sentido que o usuário deve movimentar o joystick por setas \< \> para movimentação horizontal ou \^\v para movimentação vertical. O valor atual é representado por uma cor amarela, para que quando existe mais de uma variável parametrizável, ele saiba o que está modificando a cada momento. Quando a frequência chega no seu valor limite, o símbolo deixa de ser \<\< \>\> para ser \[ 200 \>\> ou \<\< 10000 \]  indicando que o limite foi alcançado. O passo não é indicado na interface por falta de espaço útil na tela. 
+É indicado o sentido que o usuário deve movimentar o joystick por setas \< \> para movimentação horizontal ou \^\v para movimentação vertical. O valor atual é representado por uma cor amarela, para que quando existir mais de uma variável parametrizável, ele saiba o que está modificando a cada momento. Quando a frequência chega no seu valor limite, o símbolo deixa de ser \<\< \>\> para ser \[ 200 \>\> ou \<\< 10000 \]  indicando que o limite foi alcançado. O passo de 100Hz não é indicado na interface por falta de espaço útil na tela. 
 
 ![pb.png](pb.png) 
 Figura 2 \- Interface Passa Baixas e Passa Altas
