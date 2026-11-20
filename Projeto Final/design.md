@@ -366,7 +366,7 @@ Figura 4 \- Interface Passa Faixa
 
 # Diagrama UML e Projeto (design) da solução
 
-![diagrama_componentes.png](diagrama_componentes%.png)
+![diagrama_componentes.png](diagrama_componentes.png)
 
 Figura 5 \- Diagrama de componentes do sistema  
 
