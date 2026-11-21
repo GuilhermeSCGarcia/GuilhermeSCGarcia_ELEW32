@@ -556,7 +556,7 @@ Para estimar o tempo de execução do `ADC0_Handler()`, consideramos que são ne
 
 * **Tempo de execução `Thread_Filtro`:** $1417\,\mu\text{s}$
 
-Considerando o pior caso em que são gastos $863\,\mu\text{s}$ na filtragem, mais o tempo de colocar na escala as $100$ amostras que vamos considerar um acréscimo de $50\,\mu\text{s}$ e ainda somar ainda os $504\,\mu\text{s}$ para o caso de ser necessário atualizar os coeficientes do filtro, isso resulta em aproximadamente **$1417\,\mu\text{s}$**.
+Considerando o pior caso em que são gastos $863\\mu\text{s}$ na filtragem, mais o tempo de colocar na escala as $100$ amostras que vamos considerar um acréscimo de $50\,\mu\text{s}$ (cerca de 20 ciclos por amostra considerando leitura da amostra, conversões, escrita e controle de loop, no entanto o valor foi aumentado consideravelmente por precaução) e ainda somar ainda os $504\,\mu\text{s}$ para o caso de ser necessário atualizar os coeficientes do filtro, isso resulta em aproximadamente **$1417\,\mu\text{s}$**.
 
 **Utilização da CPU**
 
@@ -578,3 +578,5 @@ $U_{\text{limite}}(3) = 3 \cdot \left(2^{1/3} - 1\right) = \mathbf{77,98}$%
 Temos que $\mathbf{47,45\%} < 77,98\%$.
 
 Dessa forma, essas $3$ tarefas são escalonáveis, e ainda restam **$1642,1\,\mu\text{s}$ ($52,55$%)** para a `Thread_In_IHM` e para a `Thread_Tela`, o que é bastante suficiente se considerarmos que, enquanto o filtro está funcionando (que é a situação crítica analisada), os únicos eventos possíveis são a atualização da tela de `"Aplicando parâmetros!"` para `"Editar"` e o pressionamento do botão B2. Como esses dois eventos acontecem em escala humana ($20\text{ ms}$ a $100\text{ ms}$), sua execução pode ser parcelada ao longo do tempo livre entre os blocos. A maior carga de entrada de dados pela `Thread_In_IHM` e as atualizações completas da tela acontecem apenas enquanto o filtro está pausado — momento em que não há restrição de tempo rígido. Portanto, todo o sistema é escalonável.
+
+Os valores usados para estimar o tempo das instruções foram retirados do ARM Cortex-M4 Technical Reference Manual, apenas o tempo do rearme do descritor de ping-pong foi estimado sem fontes. 
