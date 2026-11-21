@@ -288,6 +288,7 @@ $x_2(t) = \sin(2\pi \cdot 6000t)$
 Exp 3: Sinal Composto pela soma dos experimentos 1 e 2 .
 
 $x_3(t) = \sin(2\pi \cdot 500t) + 0{,}5\sin(2\pi \cdot 6000t)$   
+
 ![formas_de_onda_FPB_101taps.png](formas_de_onda_FPB_101taps.png)  
 Figura 1a \- Experimentos de filtragem Passa-Baixas (FPB)
 
@@ -307,6 +308,7 @@ Nos gráficos do FPA observa-se o comportamento complementar ao FPB: no experime
 Para validar o Filtro Passa-Faixa com banda passante de $f_{c1} = 2000$ Hz a $f_{c2} = 5000$ Hz, foi gerado um sinal composto por 3 frequências (500 Hz abaixo da banda, 3500 Hz dentro da banda e 8000 Hz acima da banda):
 
 $x_7(t) = 0{,}5\sin(2\pi \cdot 500t) + \sin(2\pi \cdot 3500t) + 0{,}5\sin(2\pi \cdot 8000t)$   
+
 ![formas_de_onda_FPF_101taps.png](formas_de_onda_FPF_101taps.png)  
 Figura 1c \- Experimentos de filtragem Passa-Faixa (FPF)
 
@@ -524,9 +526,9 @@ Thread\_Tela (prioridade 3)- Atualização do display via SPI pode levar vários
 
 **Escalonamento de Interrupção**
 
-Na arquitetura do Cortex-M4 e pelas regras do ThreadX, prioridades de hardware possuem precedência absoluta sobre as threads, temos duas interrupções principais:
+Na arquitetura do Cortex-M4 e pelas regras do ThreadX, prioridades de hardware possuem precedência absoluta sobre as threads, então as prioridade das nossas duas interrupções principais serão:
 
-PWM0\_Handler (prioridade 3): ISR de maior prioridade, ela dispara a cada $31{,}25\,\mu\text{s}$ para atualizar o ciclo de trabalho, como ela possui maior prioridade, o sistema não terá atraso na hora de fazer a reconstrução da onda.
+PWM0\_Handler (prioridade 3): ISR de maior prioridade, ela dispara a cada $15,625\,\mu\text{s}$ para atualizar o ciclo de trabalho, como ela possui maior prioridade, o sistema não terá atraso na hora de fazer a reconstrução da onda.
 
 ADC0SS3\_Handler (prioridade 4): ISR de menor prioridade, dispara uma vez a cada 3,125 ms ao fim do bloco do uDMA. Como o hardware possui dois buffers em comutação, a ISR tolera uma latência maior sem risco de perder amostras.
 
@@ -534,31 +536,45 @@ ADC0SS3\_Handler (prioridade 4): ISR de menor prioridade, dispara uma vez a cada
 
 Para saber se o sistema é escalonável, usaremos o teorema de Lui & Layland para 3 tarefas periódicas executado no microcontrolador TM4C1294 a 120 MHz ($1\text{ ciclo} = 8,33\text{ ns}$).
 
+**Períodos**
+
 * **Período da amostragem (ADC0):** $1 / 32\text{ kHz} = 31,25\,\mu\text{s}$
 * **Período `ISR_PWM0`:** $1 / 64\text{ kHz} = 15,625\,\mu\text{s}$
 * **Período `ISR_ADC0` (bloco de 100 amostras):** $3,125\text{ ms}$ ($3125\,\mu\text{s}$)
+* **Período da `Thread_Filtro`:** $3,125\text{ ms}$ ($3125\,\mu\text{s}$)
+ 
+**Tempos de execução**
 
-* **Tempo de execução ADC + uDMA:** $0\,\mu\text{s}$ ($100\%$ em hardware)
+* **Tempo de execução ADC + uDMA:** $0\,\mu\text{s}$ (100\% em hardware)
 * **Tempo de execução `PWM0_Handler()`:** $0,325\,\mu\text{s}$
 
 Para estimar o tempo de execução da `PWM0_Handler()`, consideramos que são necessários $12$ ciclos para a entrada na ISR, ler o índice atual, o ponteiro do buffer da saída e o valor da amostra que são cerca de $6$ ciclos ($3$ `LDR`), incrementar o índice e testar o fim do vetor que são cerca de $3$ ciclos de instruções comuns, a escrita do duty no registrador, limpar a flag de interrupção e gravar o novo índice na RAM são cerca de $6$ ciclos ($3$ `STR`) e, por fim, mais $12$ ciclos para sair da interrupção, resultando em $39$ ciclos. Na frequência de $120\text{ MHz}$, isso leva aproximadamente **$0,325\,\mu\text{s}$**.
 
 * **Tempo de execução `ADC0_Handler()`:** $0,933\,\mu\text{s}$
 
-Para estimar o tempo de execução do `ADC0_Handler()`, consideramos que são necessários $12$ ciclos para a entrada na ISR, limpar a flag de interrupção e checar qual buffer está pronto são cerca de $15$ ciclos aumentando para mais ($4$ `LDR`/`STR` + `CMP`), o rearme do descritor de ping-pong é uma operação mais pesada que pode levar até $70$ ciclos, mais $3$ ciclos para setar a flag acorda (`MOVS` + `STRB`) e mais $12$ ciclos para sair da ISR, resultando em cerca de $112$ ciclos. Na frequência de $120\text{ MHz}$, isso leva aproximadamente **$0,933\,\mu\text{s}$**.
+Para estimar o tempo de execução do `ADC0_Handler()`, consideramos que são necessários $12$ ciclos para a entrada na ISR, limpar a flag de interrupção e checar qual buffer está pronto que são cerca de $15$ ciclos chutando alto ($4$ `LDR`/`STR` + `CMP`), o rearme do descritor de ping-pong é uma operação mais pesada que pode levar até $70$ ciclos, mais $3$ ciclos para setar a flag acorda (`MOVS` + `STRB`) e mais $12$ ciclos para sair da ISR, resultando em cerca de $112$ ciclos. Na frequência de $120\text{ MHz}$, isso leva aproximadamente **$0,933\,\mu\text{s}$**.
 
 * **Tempo de execução `Thread_Filtro`:** $1417\,\mu\text{s}$
 
-Considerando o pior caso em que são gastos $863\,\mu\text{s}$ na filtragem mais o tempo de colocar na escala as $100$ amostras, vamos considerar um acréscimo de $50\,\mu\text{s}$, e somar ainda os $504\,\mu\text{s}$ para o caso de ser necessário atualizar os coeficientes do filtro, o que resulta em **$1417\,\mu\text{s}$**.
+Considerando o pior caso em que são gastos $863\,\mu\text{s}$ na filtragem, mais o tempo de colocar na escala as $100$ amostras que vamos considerar um acréscimo de $50\,\mu\text{s}$ e ainda somar ainda os $504\,\mu\text{s}$ para o caso de ser necessário atualizar os coeficientes do filtro, isso resulta em aproximadamente **$1417\,\mu\text{s}$**.
 
-Portanto, a utilização do processador de cada tarefa é:
+**Utilização da CPU**
 
-* $U_{\text{pwm}} = \frac{0,325\,\mu\text{s}}{15,625\,\mu\text{s}} = \mathbf{2,08\%}$
-* $U_{\text{adc}} = \frac{0,933\,\mu\text{s}}{3125\,\mu\text{s}} = \mathbf{0,03\%}$
-* $U_{\text{filtro}} = \frac{1417\,\mu\text{s}}{3125\,\mu\text{s}} = \mathbf{45,34\%}$
+Portanto, a utilização do processador para cada tarefa é:
 
-Considerando que $n = 3$, porque temos $3$ tarefas sendo escalonadas, no teorema de Liu & Layland a soma da utilização do processador deve ser menor que **$77,98\%$**.
+* $U_{\text{PWM0}} = \frac{0,325\,\mu\text{s}}{15,625\,\mu\text{s}} = \mathbf{2,08}$%
+  
+* $U_{\text{ADC0}} = \frac{0,933\,\mu\text{s}}{3125\,\mu\text{s}} = \mathbf{0,03}$%
+  
+* $U_{\text{filtro}} = \frac{1417\,\mu\text{s}}{3125\,\mu\text{s}} = \mathbf{45,34}$%
 
-Somando $2,08\% + 0,03\% + 45,34\% = \mathbf{47,45\%} < 77,98\%$.
+ **Utilização Total ($n = 3$):**
+$U_{\text{total}} = 2,08$% $+ \ 0,03$% $+ \ 45,34$% $= \mathbf{47,45}$%
 
-Dessa forma, essas $3$ tarefas são escalonáveis, e ainda restam **$1642,1\,\mu\text{s}$ ($52,55\%$)** para a `Thread_In_IHM` e para a `Thread_Tela`.
+Sabendo que pelo Teorema de Liu & Layland
+
+$U_{\text{limite}}(3) = 3 \cdot \left(2^{1/3} - 1\right) = \mathbf{77,98}$%
+
+Temos que $\mathbf{47,45\%} < 77,98\%$.
+
+Dessa forma, essas $3$ tarefas são escalonáveis, e ainda restam **$1642,1\,\mu\text{s}$ ($52,55$%)** para a `Thread_In_IHM` e para a `Thread_Tela`, o que é bastante suficiente se considerarmos que, enquanto o filtro está funcionando (que é a situação crítica analisada), os únicos eventos possíveis são a atualização da tela de `"Aplicando parâmetros!"` para `"Editar"` e o pressionamento do botão B2. Como esses dois eventos acontecem em escala humana ($20\text{ ms}$ a $100\text{ ms}$), sua execução pode ser parcelada ao longo do tempo livre entre os blocos. A maior carga de entrada de dados pela `Thread_In_IHM` e as atualizações completas da tela acontecem apenas enquanto o filtro está pausado — momento em que não há restrição de tempo rígido. Portanto, todo o sistema é escalonável.
