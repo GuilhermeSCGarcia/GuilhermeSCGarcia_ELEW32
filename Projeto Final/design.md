@@ -324,6 +324,19 @@ Para o recálculo dinâmico dos 101 coeficientes (calculando metade dos taps e c
 * Passa-Altas (FPA): 24500 ciclos (~204 $\mu\text{s}$).
 * Passa-Faixa (FPF): 60528 ciclos (~504 $\mu\text{s}$).
 
+
+**Filtro RC Externo**
+
+Para avaliar o filtro RC externo ($R = 1{,}3\,\text{k}\Omega$ e $C = 10\,\text{nF}$, resultando em frequência de corte $f_c \approx 12\,\text{kHz}$), fizemos uma simulação do circuito através do módulo Simulink, presente no software MATLAB, que permite a construção em blocos de circuitos elétricos (Figura 2). Além disso, foi usado o aplicativo *Model Linearizer* para a construção do gráfico de Bode, apresentado na Figura 3.
+
+![Circuito_Simulink_FPB_Externo.png](Circuito_Simulink_FPB_Externo.png)  
+Figura 2 \- Circuito do filtro RC passa-baixas externo simulado no Simulink
+
+![bode_filtro_embarcados.png](bode_filtro_embarcados.png)  
+Figura 3 \- Diagrama de Bode do filtro RC passa-baixas externo ($f_c \approx 12\,\text{kHz}$)
+
+Como podemos perceber, o circuito atinge aproximadamente $-3\,\text{dB}$ ($-2{,}92\,\text{dB}$) na frequência de corte de $12\,\text{kHz}$ desejada para o projeto.
+
 ## Perguntas
 
 1. É possível comandar o início de cada conversão do ADC a partir de um timer  
@@ -338,31 +351,31 @@ Sim. Assim como o timer, o ADC consegue avisar que sua conversão foi concluída
 
 # Detalhamento da IHM
 
-A imagem 2 apresenta uma das telas do sistema Filtro Parametrizado, a tela de parametrização em três momentos diferente. Essa tela tem como função permitir a entrada de parâmetros específicos (do filtro indicado na parte superior) por parte do usuário. Nela existem 4 entradas de dados: 
+A Figura 4 apresenta uma das telas do sistema Filtro Parametrizado, a tela de parametrização em três momentos diferente. Essa tela tem como função permitir a entrada de parâmetros específicos (do filtro indicado na parte superior) por parte do usuário. Nela existem 4 entradas de dados: 
 
 1. B1: Corresponde ao botão da BoosterPack denominado S1. Esse botão é responsável por ligar ou desligar a filtragem, alterando se o usuário espera ver a entrada filtrada ou não na saída. (Não inicia a filtragem!!)
 2. JOY: Corresponde ao joystick da BoosterPack e é responsável por mudar a frequência de corte do sistema. Como indicado pelas setas \<\< \>\> no valor da frequência atual, o usuário pode movimentar o dispositivo para a direita para aumentar em 100 Hz a frequência e para a esquerda para diminuir em 100 Hz a frequência.
-3. BJOY: Corresponde ao botão do Joystick da BoosterPack e é responsável por mudar o tipo de filtro que é aplicado. Diferente dos outros, esse botão leva o usuário para uma segunda tela, que é apresentada na imagem 3. 
+3. BJOY: Corresponde ao botão do Joystick da BoosterPack e é responsável por mudar o tipo de filtro que é aplicado. Diferente dos outros, esse botão leva o usuário para uma segunda tela, que é apresentada na Figura 5. 
 4. B2: Corresponde ao botão da BoosterPack denominado S2. Esse botão é responsável por confirmar os parâmetros atuais na imagem, e começar o processamento. Quando o sistema está pausado, o texto em B2 é “confirmar”. Imediatamente depois de apertar o botão B2 o seu texto é substituído por “Aplicando parâmetros” e em 2 segundos vai para "editar" enquanto o filtro está funcionando, para que o usuário possa escolher reconfigurar o filtro novamente.
    
 ![pb.png](pb.png) 
 
-Figura 2 \- Interface Passa Baixas e Passa Altas
+Figura 4 \- Interface Passa Baixas e Passa Altas
 
-Na imagem 3, vemos a segunda tela do sistema, a qual é responsável por escolher o tipo de filtro entre passa baixas, passa altas e passa faixa. Nessa tela temos 2 entradas de dados:
+Na Figura 5, vemos a segunda tela do sistema, a qual é responsável por escolher o tipo de filtro entre passa baixas, passa altas e passa faixa. Nessa tela temos 2 entradas de dados:
 
 1. JOY: Aqui o Joystick deve ser movimentado para cima e para baixo para alternar entre os três tipos.
 2. BJOY : Quando o usuário estiver com o filtro desejado selecionado, ele deve apertar o botão do joystick, que selecionará o filtro e o levará novamente para a tela de parametrização do filtro correspondente.
 
 ![seleciona.png](seleciona.png)
 
-Figura 3 \- Interface de seleção de tipo
+Figura 5 \- Interface de seleção de tipo
 
-Para o filtro passa altas, a interface é idêntica a do filtro passa baixas, mudando apenas o título e o significado da frequência de corte. Já o filtro passa faixa possui a particularidade de ter duas frequências a serem escolhidas, então o usuário deve mexendo o joystick para cima e para baixa escolher se quer mudar a frequência de corte superior ou inferior e mexendo para a direita ou para a esquerda mudar o valor da frequência selecionada, como mostrado na imagem 4.  
+Para o filtro passa altas, a interface é idêntica a do filtro passa baixas, mudando apenas o título e o significado da frequência de corte. Já o filtro passa faixa possui a particularidade de ter duas frequências a serem escolhidas, então o usuário deve mexendo o joystick para cima e para baixa escolher se quer mudar a frequência de corte superior ou inferior e mexendo para a direita ou para a esquerda mudar o valor da frequência selecionada, como mostrado na Figura 6.  
 
 ![pf.png](pf.png) 
 
-Figura 4 \- Interface Passa Faixa
+Figura 6 \- Interface Passa Faixa
 
 É indicado o sentido que o usuário deve movimentar o joystick por setas \< \> para movimentação horizontal ou \^\v para movimentação vertical. O valor atual é representado por uma cor amarela, para que quando existir mais de uma variável parametrizável, ele saiba o que está modificando a cada momento. Quando a frequência chega no seu valor limite, o símbolo deixa de ser \<\< \>\> para ser \[ 200 \>\> ou \<\< 10000 \]  indicando que o limite foi alcançado. O passo de 100Hz não é indicado na interface por falta de espaço útil na tela. 
 
@@ -370,19 +383,19 @@ Figura 4 \- Interface Passa Faixa
 
 ![diagrama_componentes.png](diagrama_componentes.png)
 
-Figura 5 \- Diagrama de componentes do sistema  
+Figura 7 \- Diagrama de componentes do sistema  
 
 ![sequencia1.png](sequencia1.png)
 
-Figura 6 \- Diagrama de sequência parte 1  
+Figura 8 \- Diagrama de sequência parte 1  
 
 ![sequencia2.jpeg](sequencia2.png)
 
-Figura 7 \- Diagrama de sequência parte 2  
+Figura 9 \- Diagrama de sequência parte 2  
 
 ![sequencia3.jpeg](sequencia3.png)
 
-Figura 8 \- Diagrama de sequência parte 3
+Figura 10 \- Diagrama de sequência parte 3
 
 Agora, descreveremos o planejamento da solução, representado nos diagramas de componentes e de sequência.
 
@@ -418,7 +431,7 @@ Apesar da Thread\_Filtro não ficar bloqueada esperando a mensagem da fila, dura
 
 Na nossa solução faremos o uso do TIMER0A para sincronizar 1 evento à frequência de amostragem estabelecida. Ele foi configurado para contar 3.750 ciclos do clock da placa, que opera a 120 MHz. Dessa forma, ele gera 32.000 eventos por segundo, correspondendo à frequência de 32 kHz pretendida. 
 
-A cada vez que ele conta, é ativada a conversão analógica-digital, avisando por meio de um gatilho de hardware o ADC0 que nesse momento ele deve amostrar a entrada do sinal de onda que está recebendo, como indicado na Figura 6\. Isso garante que não haja latência de software como foi explicado na pergunta 1\.  
+A cada vez que ele conta, é ativada a conversão analógica-digital, avisando por meio de um gatilho de hardware o ADC0 que nesse momento ele deve amostrar a entrada do sinal de onda que está recebendo, como indicado na Figura 8\. Isso garante que não haja latência de software como foi explicado na pergunta 1\.  
 
 Isso faz com que esse evento aconteça sempre na taxa de amostragem, o que é bastante importante para a temporização do sistema. 
 
@@ -426,7 +439,7 @@ Isso faz com que esse evento aconteça sempre na taxa de amostragem, o que é ba
 
 Na nossa solução, fazemos o uso dos dois ADCs disponíveis na placa. Como a função do ADC é converter um sinal analógico para números digitais discretos, eles são usados nas duas entradas no sistema que vem do “mundo analógico”. 
 
-O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerador de sinais, para um sinal discreto que possa ser utilizado no sistema. Ele foi configurado para receber o sinal do pino PK0, canal 16 (AIN16) e sequenciador SS3, já que ele permite uma única conversão que é o que precisamos. E ele possui o TIMER0A como fonte de disparo como comentado anteriormente. O ADC0 armazena o resultado digital de cada amostra na sua FIFO e foi configurado para fazer uma DMA\_req, que fará com que o uDMA consuma esse dado antes da próxima amostra ser amostrada. Possui também configurada a interrupção que executa a função ADC0SS3\_Handler, a qual será explicada mais adiante. Seu funcionamento é ilustrado na Figura 4\. 
+O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerador de sinais, para um sinal discreto que possa ser utilizado no sistema. Ele foi configurado para receber o sinal do pino PK0, canal 16 (AIN16) e sequenciador SS3, já que ele permite uma única conversão que é o que precisamos. E ele possui o TIMER0A como fonte de disparo como comentado anteriormente. O ADC0 armazena o resultado digital de cada amostra na sua FIFO e foi configurado para fazer uma DMA\_req, que fará com que o uDMA consuma esse dado antes da próxima amostra ser amostrada. Possui também configurada a interrupção que executa a função ADC0SS3\_Handler, a qual será explicada mais adiante. Seu funcionamento é ilustrado na Figura 8\. 
 
  O **ADC1** por outro lado é usado para converter o sinal dos movimentos do Joystick para um sinal discreto que possa ser interpretado pelo sistema. Ele foi configurado para receber os sinais no pino E3 e E4, canal 9 (AIN9) para o eixo x e canal 0 (AIN0) para o eixo y e sequenciador SS1 já que são feitas 2 conversões e ele aceita até 4\. Diferente do ADC0 que é disparado pelo timer, o ADC1 é disparado pelo processador. 
 
@@ -434,9 +447,9 @@ O **ADC0** é usado para converter o sinal da onda de entrada, que vem do gerado
 
 Na nossa solução temos o uso de duas interrupções, ISR\_ADC0 e ISR\_PWM.
 
-**ISR\_ADC0**: Essa interrupção é executada a cada 100 amostras amostradas na entrada e guardadas ou no buffer\_principal ou no buffer\_alternativo. Ela executa a função ADC0SS3\_Handler que é responsável por setar a flag "acorda" como mostrado na Figura 7\. Quem está bloqueada esperando por essa flag é a Thread\_Filtro, portanto a cada vez que um dos buffers é preenchido com 100 amostras, a interrupção avisa a Thread\_Filtro que ela pode executar, lendo o buffer que foi preenchido.  
+**ISR\_ADC0**: Essa interrupção é executada a cada 100 amostras amostradas na entrada e guardadas ou no buffer\_principal ou no buffer\_alternativo. Ela executa a função ADC0SS3\_Handler que é responsável por setar a flag "acorda" como mostrado na Figura 9\. Quem está bloqueada esperando por essa flag é a Thread\_Filtro, portanto a cada vez que um dos buffers é preenchido com 100 amostras, a interrupção avisa a Thread\_Filtro que ela pode executar, lendo o buffer que foi preenchido.  
 
-**ISR\_PWM**:
+**ISR\_PWM**: Essa interrupção é gerada cada vez que o contador do PWM0 completa um ciclo, ou seja, na frequência definida de 64 kHz (executando a função PWM0_Handler a cada 1.875 ciclos do clock de 120 MHz), e sua função é atualizar o ciclo de trabalho na borda do pulso para reconstruir a onda filtrada. Para manter o sincronismo após o início da amostragem, a ISR alterna um contador divisor a 64 kHz e, a cada 2 contagens (64 kHz / 2 = 32 kHz), lê a próxima amostra do buffer ativo (saidaPWM_A ou saidaPWM_B) e atualiza o PWM, trocando para o próximo buffer pronto apenas ao final das 100 amostras do bloco (200 interrupções, como mostrado na Figura 10). Dessa forma, o PWM reproduz o bloco já processado enquanto o ADC0 com o uDMA transfere novas amostras e a Thread_Filtro filtra o bloco seguinte.
 
 ## uDMA
 
@@ -444,7 +457,7 @@ Como a função do uDMA é transferir dados de um lugar para outro sem ocupar a 
 
 ## PWM
 
-O PWM é responsável por converter os valores digitais das amostras processadas em um sinal de saída cuja tensão média representa esses valores, encerrando a nossa solução. O PWM0 é responsável por manter o sinal de saída, configurado no pino PK4, em nível alto durante o intervalo determinado pelo *duty cycle* e em nível baixo durante o restante do período. O valor do *duty cycle* é atualizado periodicamente pela ISR\_PWM, que lê os valores armazenados no buffer de saída e os utiliza para configurar a largura dos pulsos, como comentado anteriormente. Ele é apenas uma parte do DAC, que é complementada pelo filtro passa baixas externo que será colocado na saída, mas que não é considerado como parte do sistema nesse momento. 
+O PWM é responsável por converter os valores digitais das amostras processadas em um sinal de saída cuja tensão média representa esses valores, encerrando a nossa solução. O PWM0 é responsável por manter o sinal de saída, configurado no pino PK4, em nível alto durante o intervalo determinado pelo *duty cycle* e em nível baixo durante o restante do período. O valor do *duty cycle* é atualizado periodicamente pela ISR\_PWM, que lê os valores armazenados no buffer de saída e os utiliza para configurar a largura dos pulsos, como comentado anteriormente. Ele é uma parte do DAC, que é complementada pelo filtro passa baixas externo que será colocado na saída
 
 # Planejamento temporal
 
@@ -456,9 +469,13 @@ Alguns parâmetros de tempo do sistema:
 
 Período de amostragem: $T_s = 1/f_s = 31{,}25\,\mu\text{s}$.
 
+Período da interrupção do PWM: $T_{\text{pwm}} = 1/64\,\text{kHz} = 15{,}625\,\mu\text{s}$ (atualiza a amostra a cada 2 ciclos, a $31{,}25\,\mu\text{s}$).
+
 Tamanho do bloco: $N_b = 100$ amostras.
 
 Período de coleta do bloco: $T_b = N_b \cdot T_s = 3{,}125\,\text{ms}$.
+
+Período de varredura da IHM e intervalo mínimo de atualização da tela: $T_{\text{IHM}} = 200\,\text{ms}$.
 
 O período do bloco $T_b$ define **o prazo máximo** de processamento: cada bloco de 100 amostras precisa ser filtrado e convertido para a saída antes que o próximo bloco termine de ser capturado.
 
@@ -476,7 +493,7 @@ A cada amostragem $T_s = 31{,}25\,\mu\text{s}$:
 
 1. O TIMER0A gera o gatilho de conversão do ADC0.  
 2.  Ao término da conversão A/D, o controlador do uDMA transfere o valor de 12 bits para o buffer de entrada (principal ou alternativo) sem o uso da CPU.  
-3. Na função da ISR do PWM0, a CPU atualiza o ciclo de trabalho do módulo PWM, mantendo a taxa na saída sincronizada com os 32 kHz.
+3. A cada duas execuções da ISR do PWM0 (que dispara a 64 kHz, a cada $15{,}625\,\mu\text{s}$), a CPU atualiza o ciclo de trabalho do módulo PWM, mantendo a taxa na saída sincronizada com os 32 kHz.
 
 A cada bloco $T_b = 3{,}125\,\text{ms}$:
 
@@ -498,21 +515,22 @@ Considerando então os fatos acima, podemos estabelecer um orçamento de tempo a
 * Captura das 100 amostras (ADC0 + uDMA): é feito por hardware, então não gasta nenhuma parcela de tempo do processador.  
 * Filtragem FIR(101 taps): Consome aproximadamente 0,863 ms, medidos nos testes do filtro.
 
-Com isso temos uma margem de tempo total de $3{,}125 - 0{,}863 = 2{,}226\,\text{ms}$ para comportar as demais atividades necessárias para as outras tarefas. Considerando que temos a parte mais pesada de processamento já calculada, ficamos com uma margem otimista de 72,4% de tempo para realizar as seguintes tarefas, que são simples:
+Com isso temos uma margem de tempo total de $3{,}125 - 0{,}863 = 2{,}262\,\text{ms}$ para comportar as demais atividades necessárias para as outras tarefas. Considerando que temos a parte mais pesada de processamento já calculada, ficamos com uma margem otimista de 72,4% de tempo para realizar as seguintes tarefas, que são simples:
 
-* 200 execuções curtas da ISR PWM0\_Handler para atualizar o duty cycle que acontecem a 64 kHz.  
-* 1 execução do bloco na função ADC0SS3\_Handler.  
-* A conversão de deslocamento DC e escala do bloco de 100 amostras na Thread\_Filtro.   
-* Overhead de escalonamento e execução das fatias de tempo para a Thread\_In\_IHM e Thread\_Tela.  
-* A atualização pontual do vetor dos coeficientes do filtro selecionado ou a mudança do tipo de filtro.
+* 200 execuções curtas da ISR PWM0\_Handler para atualizar o duty cycle que acontecem a 64 kHz (~0,325 $\mu\text{s}$ cada, totalizando ~65 $\mu\text{s}$ por bloco).  
+* 1 execução do bloco na função ADC0SS3\_Handler (~0,933 $\mu\text{s}$ para identificar o buffer, rearmar o descritor Ping-Pong e setar a flag).  
+* A conversão de deslocamento DC e escala do bloco de 100 amostras na Thread\_Filtro (estimada com folga em ~50 $\mu\text{s}$).   
+* Overhead de escalonamento do RTOS e execução das fatias de tempo para a Thread\_In\_IHM e Thread\_Tela (acionadas a cada 200 ms).  
+* A atualização pontual do vetor dos coeficientes do filtro selecionado ou a mudança do tipo de filtro (até 504 $\mu\text{s}$ no pior caso do Passa-Faixa, totalizando 1,417 ms no bloco mais pesado da Thread\_Filtro).
 
 **Conclusão:** Mostramos principalmente que é possível montar o sistema de forma a sincronizar as informações de entrada com a filtrada na saída com a ajuda dos buffers auxiliares, do uso do uDMA em Ping-Pong e do uso de buffers auxiliares na escrita do PWM, tudo isso coordenado pelo TIMER0A. Um diagrama de tempo abaixo mostra isso aliado às margens de orçamento de tempo disponíveis para cada tarefa.
 
 **Diagrama de tempo**
 
-O diagrama de tempo abaixo exemplifica a dinâmica descrita:
+Para visualizar em maior detalhe como a margem livre de cada bloco é compartilhada entre as tarefas do sistema, o diagrama de tempo a seguir (Figura 11, adotando a notação de Gantt vista em aula) representa a ocupação da CPU pelas duas rotinas de interrupção e pelas três threads. Observa-se que a `PWM0_Handler` realiza disparos curtos e periódicos ao longo de todo o tempo, enquanto a `ADC0SS3_Handler` executa ao final de cada bloco de $3{,}125\,\text{ms}$ para liberar a `Thread_Filtro` (que no primeiro bloco ilustra o pior caso de $1{,}417\,\text{ms}$ com recálculo de coeficientes e, nos demais, o regime normal de $0{,}913\,\text{ms}$ com filtragem e ajuste de escala). Assim que a `Thread_Filtro` conclui o bloco, ocorre a troca de contexto para a `Thread_In_IHM` e, após o envio de mensagem na `fila 0`, para a `Thread_Tela`, onde a escrita via SPI no display é automaticamente fatiada sempre que um novo bloco chega para ser filtrado:
 
-![diagrama_temporal_gantt.png](diagrama_temporal_gantt.png)
+![diagrama_escalonamento_contexto.png](diagrama_escalonamento_contexto.png)  
+Figura 11 \- Planejamento temporal - diagrama de tempo
 
 # Planejamento de Escalonamento
 
