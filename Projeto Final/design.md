@@ -527,16 +527,16 @@ Com isso temos uma margem de tempo total de $3{,}125 - 0{,}863 = 2{,}262\,\text{
 
 **Diagrama de tempo**
 
-Para visualizar em maior detalhe como a margem livre de cada bloco é compartilhada entre as tarefas do sistema, o diagrama de tempo a seguir (Figura 11, adotando a notação de Gantt vista em aula) representa a ocupação da CPU pelas duas rotinas de interrupção e pelas três threads. Observa-se que a `PWM0_Handler` realiza disparos curtos e periódicos ao longo de todo o tempo, enquanto a `ADC0SS3_Handler` executa ao final de cada bloco de $3{,}125\,\text{ms}$ para liberar a `Thread_Filtro` (que no primeiro bloco ilustra o pior caso de $1{,}417\,\text{ms}$ com recálculo de coeficientes e, nos demais, o regime normal de $0{,}913\,\text{ms}$ com filtragem e ajuste de escala). Assim que a `Thread_Filtro` conclui o bloco, ocorre a troca de contexto para a `Thread_In_IHM` e, após o envio de mensagem na `fila 0`, para a `Thread_Tela`, onde a escrita via SPI no display é automaticamente fatiada sempre que um novo bloco chega para ser filtrado:
+Para visualizar em mais detalhes como a margem livre de cada bloco é compartilhada entre as tarefas do sistema, o diagrama de tempo a seguir (Figura 11, adotando a notação de Gantt vista em aula) representa a ocupação da CPU pelas duas rotinas de interrupção e pelas três threads. Observa-se que a `PWM0_Handler` realiza disparos curtos e periódicos ao longo de todo o tempo, enquanto a `ADC0SS3_Handler` executa ao final de cada bloco de $3{,}125\\text{ms}$ para liberar a `Thread_Filtro` (que no primeiro bloco ilustra o pior caso de $1{,}417\\text{ms}$ com recálculo de coeficientes e, nos demais, o regime normal de $0{,}913\\text{ms}$ com filtragem e ajuste de escala). Assim que a `Thread_Filtro` conclui o bloco, ocorre a troca de contexto para a `Thread_In_IHM` e, após o envio de mensagem na `fila 0`, para a `Thread_Tela`, onde a escrita via SPI no display é automaticamente fatiada sempre que um novo bloco chega para ser filtrado:
 
 ![diagrama_escalonamento_contexto.png](diagrama_escalonamento_contexto.png)  
 Figura 11 \- Planejamento temporal - diagrama de tempo
 
 # Planejamento de Escalonamento
 
-Definidos os prazos para as temporizações da seção de planejamento temporal, destacando a necessidade de conclusão da filtragem de cada bloco dentro da janela de $T_b = 3{,}125\,\text{ms}$ e atualizar o PWM sem atraso a cada $T_s = 31{,}25\,\mu\text{s}$, o escalonamento das threads via ThreadX e a configuração de hierarquia de interrupção no NVIC servem para garantir o cumprimento desses prazos. Para isso, faremos da seguinte forma:
+Definidos os prazos para as temporizações da seção de planejamento temporal, destacando a necessidade de conclusão da filtragem de cada bloco dentro da janela de $T_b = 3{,}125\\text{ms}$ e atualizar o PWM sem atraso a cada $T_s = 31{,}25\\mu\text{s}$, o escalonamento das threads via ThreadX e a configuração de hierarquia de interrupção no NVIC servem para garantir o cumprimento desses prazos. Para isso, faremos da seguinte forma:
 
-Thread\_Filtro (prioridade 1\) \- Processamento DSP: essa thread é disparada pela flag acorda a cada 100 amostras, tendo um prazo mais rígido de $T_b = 3{,}125\,\text{ms}$, que é o tempo o qual um bloco fica pronto, ele preempta imediatamente sob qualquer outra thread, ou seja, sempre quando há novos blocos a serem atendidos, essa thread é sempre escolhida de maneira rígida.
+Thread\_Filtro (prioridade 1\) \- Processamento DSP: essa thread é disparada pela flag acorda a cada 100 amostras, tendo um prazo mais rígido de $T_b = 3{,}125\\text{ms}$, que é o tempo o qual um bloco fica pronto, ele preempta imediatamente sob qualquer outra thread, ou seja, sempre quando há novos blocos a serem atendidos, essa thread é sempre escolhida de maneira rígida.
 
 Thread\_In\_IHM (prioridade 2\) \- Leitura da interface IHM: realiza a varredura dos botões e do joystick a cada 200 ms, essa thread tem prioridade média.
 
