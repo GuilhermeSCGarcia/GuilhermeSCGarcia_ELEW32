@@ -498,7 +498,7 @@ Considerando então os fatos acima, podemos estabelecer um orçamento de tempo a
 
 Com isso temos uma margem de tempo total de $3{,}125 - 0{,}863 = 2{,}226\,\text{ms}$ para comportar as demais atividades necessárias para as outras tarefas. Considerando que temos a parte mais pesada de processamento já calculada, ficamos com uma margem otimista de 72,4% de tempo para realizar as seguintes tarefas, que são simples:
 
-* 500 execuções curtas da ISR PWM0\_Handler para atualizar o duty cycle que acontecem a 106Hz.  
+* 200 execuções curtas da ISR PWM0\_Handler para atualizar o duty cycle que acontecem a 64 kHz.  
 * 1 execução do bloco na função ADC0SS3\_Handler.  
 * A conversão de deslocamento DC e escala do bloco de 100 amostras na Thread\_Filtro.   
 * Overhead de escalonamento e execução das fatias de tempo para a Thread\_In\_IHM e Thread\_Tela.  
@@ -529,3 +529,36 @@ Na arquitetura do Cortex-M4 e pelas regras do ThreadX, prioridades de hardware p
 PWM0\_Handler (prioridade 3): ISR de maior prioridade, ela dispara a cada $31{,}25\,\mu\text{s}$ para atualizar o ciclo de trabalho, como ela possui maior prioridade, o sistema não terá atraso na hora de fazer a reconstrução da onda.
 
 ADC0SS3\_Handler (prioridade 4): ISR de menor prioridade, dispara uma vez a cada 3,125 ms ao fim do bloco do uDMA. Como o hardware possui dois buffers em comutação, a ISR tolera uma latência maior sem risco de perder amostras.
+
+**Análise de Escalonabilidade (RMA)**
+
+Para saber se o sistema é escalonável, usaremos o teorema de Lui & Layland para 3 tarefas periódicas executado no microcontrolador TM4C1294 a 120 MHz ($1\text{ ciclo} = 8,33\text{ ns}$).
+
+* **Período da amostragem (ADC0):** $1 / 32\text{ kHz} = 31,25\,\mu\text{s}$
+* **Período `ISR_PWM0`:** $1 / 64\text{ kHz} = 15,625\,\mu\text{s}$
+* **Período `ISR_ADC0` (bloco de 100 amostras):** $3,125\text{ ms}$ ($3125\,\mu\text{s}$)
+
+* **Tempo de execução ADC + uDMA:** $0\,\mu\text{s}$ ($100\%$ em hardware)
+* **Tempo de execução `PWM0_Handler()`:** $0,325\,\mu\text{s}$
+
+Para estimar o tempo de execução da `PWM0_Handler()`, consideramos que são necessários $12$ ciclos para a entrada na ISR, ler o índice atual, o ponteiro do buffer da saída e o valor da amostra que são cerca de $6$ ciclos ($3$ `LDR`), incrementar o índice e testar o fim do vetor que são cerca de $3$ ciclos de instruções comuns, a escrita do duty no registrador, limpar a flag de interrupção e gravar o novo índice na RAM são cerca de $6$ ciclos ($3$ `STR`) e, por fim, mais $12$ ciclos para sair da interrupção, resultando em $39$ ciclos. Na frequência de $120\text{ MHz}$, isso leva aproximadamente **$0,325\,\mu\text{s}$**.
+
+* **Tempo de execução `ADC0_Handler()`:** $0,933\,\mu\text{s}$
+
+Para estimar o tempo de execução do `ADC0_Handler()`, consideramos que são necessários $12$ ciclos para a entrada na ISR, limpar a flag de interrupção e checar qual buffer está pronto são cerca de $15$ ciclos aumentando para mais ($4$ `LDR`/`STR` + `CMP`), o rearme do descritor de ping-pong é uma operação mais pesada que pode levar até $70$ ciclos, mais $3$ ciclos para setar a flag acorda (`MOVS` + `STRB`) e mais $12$ ciclos para sair da ISR, resultando em cerca de $112$ ciclos. Na frequência de $120\text{ MHz}$, isso leva aproximadamente **$0,933\,\mu\text{s}$**.
+
+* **Tempo de execução `Thread_Filtro`:** $1417\,\mu\text{s}$
+
+Considerando o pior caso em que são gastos $863\,\mu\text{s}$ na filtragem mais o tempo de colocar na escala as $100$ amostras, vamos considerar um acréscimo de $50\,\mu\text{s}$, e somar ainda os $504\,\mu\text{s}$ para o caso de ser necessário atualizar os coeficientes do filtro, o que resulta em **$1417\,\mu\text{s}$**.
+
+Portanto, a utilização do processador de cada tarefa é:
+
+* $U_{\text{pwm}} = \frac{0,325\,\mu\text{s}}{15,625\,\mu\text{s}} = \mathbf{2,08\%}$
+* $U_{\text{adc}} = \frac{0,933\,\mu\text{s}}{3125\,\mu\text{s}} = \mathbf{0,03\%}$
+* $U_{\text{filtro}} = \frac{1417\,\mu\text{s}}{3125\,\mu\text{s}} = \mathbf{45,34\%}$
+
+Considerando que $n = 3$, porque temos $3$ tarefas sendo escalonadas, no teorema de Liu & Layland a soma da utilização do processador deve ser menor que **$77,98\%$**.
+
+Somando $2,08\% + 0,03\% + 45,34\% = \mathbf{47,45\%} < 77,98\%$.
+
+Dessa forma, essas $3$ tarefas são escalonáveis, e ainda restam **$1642,1\,\mu\text{s}$ ($52,55\%$)** para a `Thread_In_IHM` e para a `Thread_Tela`.
