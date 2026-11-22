@@ -232,6 +232,26 @@ UINT tx\_queue\_send(
     ULONG wait\_option);  
 Envia uma mensagem de source\_ptr para a fila de mensagens especificada.
 
+**EVENT FLAGS**  
+UINT tx\_event\_flags\_create(  
+    TX\_EVENT\_FLAGS\_GROUP \*group\_ptr,  
+    CHAR \*name\_ptr);  
+Cria um grupo de 32 flags de eventos do ThreadX utilizado para sincronização entre interrupções e threads.
+
+UINT tx\_event\_flags\_set(  
+    TX\_EVENT\_FLAGS\_GROUP \*group\_ptr,  
+    ULONG flags\_to\_set,  
+    UINT set\_option);  
+Seta (ou limpa, conforme set\_option) as flags de eventos especificadas no grupo, podendo ser chamada a partir de uma ISR para acordar threads suspensas.
+
+UINT tx\_event\_flags\_get(  
+    TX\_EVENT\_FLAGS\_GROUP \*group\_ptr,  
+    ULONG requested\_flags,  
+    UINT get\_option,  
+    ULONG \*actual\_flags\_ptr,  
+    ULONG wait\_option);  
+Suspende a thread (quando usada com TX\_WAIT\_FOREVER) até que as flags de eventos solicitadas sejam setadas, consumindo-as de acordo com get\_option (por exemplo, TX\_OR\_CLEAR).
+
 ## Funções de Filtragem
 
 1) Como funcionam as funções de filtro do CMSIS-DSP ?
@@ -419,13 +439,13 @@ Para a nossa solução faremos o uso de 3 threads como requisitado para as 3 ati
 
 ## COMUNICAÇÃO INTER-THREAD
 
-A comunicação entre a Thread\_In\_IHM e Thread\_Tela é feita por meio de uma fila de mensagens chamada **fila 0**, onde cada mensagem é uma struct, que tem como campos um ULONG que deve receber unicamente um dos seguintes valores : ‘ALTERA\_FREQ’, ‘ALTERA\_FILTRO’, ‘ALTERA\_ESTADO’ ou ‘ALTERA\_CONFIRMA’, o valor da frequência, um valor indicando o tipo do filtro (PB, PA, PF), um valor indicando se o filtro deve ser ativado ou não e um valor indicando se ocorreu a confirmação dos parâmetros. A fila possui capacidade máxima de 25 mensagens. 
+A comunicação entre a Thread\_In\_IHM e Thread\_Tela é feita por meio de uma fila de mensagens chamada **fila 0**, onde cada mensagem é uma struct, que tem como campos um ULONG que deve receber unicamente um dos seguintes valores : ‘ALTERA\_FREQ’, ‘ALTERA\_FILTRO’, ‘ALTERA\_ESTADO’ ou ‘ALTERA\_CONFIRMA’, o valor da(s) frequência(s) de corte, um valor indicando o tipo do filtro (PB, PA, PF), um valor indicando se o filtro deve ser ativado ou não e um valor indicando se ocorreu a confirmação dos parâmetros. A fila possui capacidade máxima de 25 mensagens. 
 
-Sempre que ocorre uma movimentação relevante do joystick, pressionamento do botão 1, 2 ou do botão do joystick, a Thread\_In\_IHM envia uma mensagem para a Thread\_Tela. A Thread\_Tela por sua vez, fica bloqueada esperando as mensagens da fila 0 pelo parâmetro TX\_WAIT\_FOREVER, e quando ela recebe uma mensagem por exemplo de ‘ALTERA\_FREQ’, ela atualiza na tela o valor recebido como sendo da nova frequência. 
+Sempre que ocorre uma movimentação relevante do joystick, pressionamento do botão 1, 2 ou do botão do joystick, a Thread\_In\_IHM envia uma mensagem para a Thread\_Tela de forma bloqueante (\<\<B\_send\>\>, com o parâmetro TX\_WAIT\_FOREVER), o que na prática não trava a thread já que a fila comporta 25 mensagens e o envio ocorre no ritmo de 200 ms do polling, sendo consumido muito antes de encher. A Thread\_Tela por sua vez, fica bloqueada esperando as mensagens da fila 0 pelo parâmetro TX\_WAIT\_FOREVER (\<\<B\_receive\>\>), e quando ela recebe uma mensagem por exemplo de ‘ALTERA\_FREQ’, ela atualiza na tela o valor recebido como sendo da nova frequência. 
    
-A comunicação entre a Thread\_In\_IHM e Thread\_Filtro é feita também por meio de uma fila, a **fila 1**. No entanto diferente da Thread\_Tela que fica bloqueada esperando pela mensagem, a Thread\_Filtro depois do primeiro start precisa continuar processando o sinal que está chegando até que o usuário decida reconfigurar os parâmetros, então a cada iteração do loop while a Thread\_Filtro consulta se há alguma mensagem na fila com o parâmetro TX\_NO\_WAIT. A Thread\_In\_IHM só envia uma mensagem para a Thread\_Filtro quando ocorre o pressionamento do botão 2 e o usuário quer mudar os parâmetros ou acabou de mudar. Se houver essa mensagem, ou ela pausa a sua execução ou atualiza os coeficientes do filtro e começa a filtrar os dados. 
+A comunicação entre a Thread\_In\_IHM e Thread\_Filtro é feita também por meio de uma fila, a **fila 1**, usando a mesma estrutura de mensagem e envio bloqueante (\<\<B\_send\>\>). No entanto diferente da Thread\_Tela que fica bloqueada esperando pela mensagem, a Thread\_Filtro depois do primeiro start precisa continuar processando o sinal que está chegando até que o usuário decida reconfigurar os parâmetros, então a cada iteração do loop while a Thread\_Filtro consulta se há alguma mensagem na fila com o parâmetro TX\_NO\_WAIT (\<\<NB\_receive\>\>). A Thread\_In\_IHM só envia uma mensagem para a Thread\_Filtro quando ocorre o pressionamento do botão 2 e o usuário quer mudar os parâmetros ou acabou de mudar. Se houver essa mensagem, ou ela pausa a sua execução ou atualiza os coeficientes do filtro e começa a filtrar os dados. 
 
-Apesar da Thread\_Filtro não ficar bloqueada esperando a mensagem da fila, durante a execução ela passa um tempo considerável "bloqueada" esperando que uma flag seja setada. 
+Apesar da Thread\_Filtro não ficar bloqueada esperando a mensagem da fila 1, durante a execução ela passa um tempo considerável bloqueada esperando a **flag acorda**, representada na Figura 7 e na Figura 9. Essa flag é implementada com o recurso de Event Flags do ThreadX, onde a Thread\_Filtro fica suspensa esperando com o parâmetro TX\_WAIT\_FOREVER (liberando o processador para as outras threads) até que a ISR\_ADC0 sete essa flag ao completar um bloco de 100 amostras. 
 
 ## TIMER
 
@@ -527,7 +547,7 @@ Com isso temos uma margem de tempo total de $3{,}125 - 0{,}863 = 2{,}262\,\text{
 
 **Diagrama de tempo**
 
-Para visualizar em maior detalhe como a margem livre de cada bloco é compartilhada entre as tarefas do sistema, o diagrama de tempo a seguir (Figura 11, adotando a notação de Gantt vista em aula) representa a ocupação da CPU pelas duas rotinas de interrupção e pelas três threads. Observa-se que a `PWM0_Handler` realiza disparos curtos e periódicos ao longo de todo o tempo, enquanto a `ADC0SS3_Handler` executa ao final de cada bloco de $3{,}125\,\text{ms}$ para liberar a `Thread_Filtro` (que no primeiro bloco ilustra o pior caso de $1{,}417\,\text{ms}$ com recálculo de coeficientes e, nos demais, o regime normal de $0{,}913\,\text{ms}$ com filtragem e ajuste de escala). Assim que a `Thread_Filtro` conclui o bloco, ocorre a troca de contexto para a `Thread_In_IHM` e, após o envio de mensagem na `fila 0`, para a `Thread_Tela`, onde a escrita via SPI no display é automaticamente fatiada sempre que um novo bloco chega para ser filtrado:
+O diagrama de tempo da Figura 11 (na notação de Gantt vista em aula) exemplifica a dinâmica descrita ao longo de três blocos consecutivos. Nele, a PWM0\_Handler dispara periodicamente enquanto a ADC0SS3\_Handler acorda a Thread\_Filtro pela flag acorda a cada 3,125 ms (ilustrando no primeiro bloco o pior caso de 1,417 ms com recálculo de coeficientes e, nos seguintes, o regime normal de 0,913 ms). Ao concluir cada bloco, a Thread\_Filtro volta ao estado suspenso aguardando a próxima flag (trechos em branco, assim como o sono da Thread\_In\_IHM e a espera da fila 0 na Thread\_Tela), liberando a CPU para a troca de contexto e o fatiamento das demais threads.
 
 ![diagrama_escalonamento_contexto.png](diagrama_escalonamento_contexto.png)  
 Figura 11 \- Planejamento temporal - diagrama de tempo
