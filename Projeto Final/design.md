@@ -554,9 +554,9 @@ Figura 11 \- Planejamento temporal - diagrama de tempo
 
 # Planejamento de Escalonamento
 
-Definidos os prazos para as temporizações da seção de planejamento temporal, destacando a necessidade de conclusão da filtragem de cada bloco dentro da janela de $T_b = 3{,}125\,\text{ms}$ e atualizar o PWM sem atraso a cada $T_s = 31{,}25\,\mu\text{s}$, o escalonamento das threads via ThreadX e a configuração de hierarquia de interrupção no NVIC servem para garantir o cumprimento desses prazos. Para isso, faremos da seguinte forma:
+Definidos os prazos para as temporizações da seção de planejamento temporal, destacando a necessidade de conclusão da filtragem de cada bloco dentro da janela de $T_b = 3{,}125\\text{ms}$ e atualizar o PWM sem atraso a cada $T_s = 31{,}25\\mu\text{s}$, o escalonamento das threads via ThreadX e a configuração de hierarquia de interrupção no NVIC servem para garantir o cumprimento desses prazos. Para isso, faremos da seguinte forma:
 
-Thread\_Filtro (prioridade 1\) \- Processamento DSP: essa thread é disparada pela flag acorda a cada 100 amostras, tendo um prazo mais rígido de $T_b = 3{,}125\,\text{ms}$, que é o tempo o qual um bloco fica pronto, ele preempta imediatamente sob qualquer outra thread, ou seja, sempre quando há novos blocos a serem atendidos, essa thread é sempre escolhida de maneira rígida.
+Thread\_Filtro (prioridade 1\) \- Processamento DSP: essa thread é disparada pela flag acorda a cada 100 amostras, tendo um prazo mais rígido de $T_b = 3{,}125\\text{ms}$, que é o tempo o qual um bloco fica pronto, ele preempta imediatamente sob qualquer outra thread, ou seja, sempre quando há novos blocos a serem atendidos, essa thread é sempre escolhida de maneira rígida.
 
 Thread\_In\_IHM (prioridade 2\) \- Leitura da interface IHM: realiza a varredura dos botões e do joystick a cada 200 ms, essa thread tem prioridade média.
 
