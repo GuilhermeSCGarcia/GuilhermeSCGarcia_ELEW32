@@ -68,12 +68,15 @@ int16_t width;
 int16_t height;
 uint32_t estado_filtro;
 uint32_t estado_confirmado;
-uint32_t frequencia;
+uint32_t frequencia1;
 uint32_t bufferAxisValues[2];
 uint32_t joyXAxis;
+uint32_t joyYAxis;
+uint32_t joyStickButtonFlag;
 CHAR *pointer_fila;
 UINT tamanho_fila_bytes = NUM_MENSAGENS_FILA * sizeof(ULONG);
-
+uint32_t frequencia_atual;
+uint32_t frequencia2;
 
 
 // Filtro FIR
@@ -109,10 +112,33 @@ UCHAR thread_1_stack[DEMO_STACK_SIZE];
 
 typedef enum 
 {
-	ATUALIZA_FREQ,
+	ATUALIZA_FREQ1,
+	ATUALIZA_FREQ2,
 	ATUALIZA_FILTRO,
-	ATUALIZA_CONFIRMA
+	ATUALIZA_CONFIRMA,
+	MUDA_TELA1,
+	MUDA_TELA2,
+	MUDAR_DE_TELA
 }Mensagem;
+
+typedef enum {
+    TELA_SELECAO,
+    TELA_FPB, // Filtro Passa-Baixas
+    TELA_FPA, // Filtro Passa-Altas
+    TELA_FPF  // Filtro Passa-Faixa
+} TelaAtual;
+
+volatile TelaAtual tela_atual = TELA_SELECAO; // Exemplo de tela inicial
+
+typedef enum {
+    FILTRO_PASSA_ALTAS = 0,  // Topo da lista (índice 0)
+    FILTRO_PASSA_FAIXA = 1,  // Meio da lista (índice 1)
+    FILTRO_PASSA_BAIXAS = 2, // Base da lista (índice 2)
+    TOTAL_FILTROS            // Truque útil: vale 3 automaticamente
+} TipoFiltro;
+
+// Variável que guarda qual filtro está destacado no menu
+volatile TipoFiltro filtro_selecionado = FILTRO_PASSA_ALTAS;
 
 
 /* FUNÇÕES */
@@ -445,6 +471,132 @@ void Timer0_Start() {
   IntEnable(INT_TIMER0A); //habilita a interrupção
 }
 
+void limpar_tela(void)
+{
+    tRectangle rect = {0, 0, 127, 127}; // Ajuste se sua tela tiver outra resolução
+    GrContextForegroundSet(&grContext, ClrBlack);
+    GrRectFill(&grContext, &rect);
+    GrContextForegroundSet(&grContext, ClrWhite);
+}
+
+void desenha_FPB()
+{
+		char str[20];
+	
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrContextBackgroundSet(&grContext, ClrBlack);
+		
+		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+
+
+		GrStringDraw(&grContext,"Filtro Passa Baixas", -1, 0, (grContext.psFont->ui8Height+2)*1, true);
+		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
+		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
+		GrStringDraw(&grContext,"Freq. de Corte (fc):", -1, 0, (grContext.psFont->ui8Height+2)*4, true);
+		// 1. Muda a cor do texto para amarelo
+		GrContextForegroundSet(&grContext, ClrYellow);
+
+		sprintf(str,"<<%5d Hz >>",frequencia1);
+		GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
+
+		// 2. Restaura a cor padrão (ex: branco) para o restante da tela
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, 0, (grContext.psFont->ui8Height+2)*6, true);
+		GrStringDraw(&grContext,"B1: on/off", -1, 0, (grContext.psFont->ui8Height+2)*8, true);
+		GrStringDraw(&grContext,"JOY <>: mudar fc", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
+		GrStringDraw(&grContext,"BJOY: trocar filtro", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
+		GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+
+		GrFlush(&grContext);
+}
+
+void desenha_FPA()
+{
+		char str[20];
+	
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrContextBackgroundSet(&grContext, ClrBlack);
+		
+		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+
+
+		GrStringDraw(&grContext,"Filtro Passa Altas", -1, 0, (grContext.psFont->ui8Height+2)*1, true);
+		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
+		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
+		GrStringDraw(&grContext,"Freq. de Corte (fc):", -1, 0, (grContext.psFont->ui8Height+2)*4, true);
+		// 1. Muda a cor do texto para amarelo
+		GrContextForegroundSet(&grContext, ClrYellow);
+
+		sprintf(str,"<<%5d Hz >>",frequencia1);
+		GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
+
+		// 2. Restaura a cor padrão (ex: branco) para o restante da tela
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, 0, (grContext.psFont->ui8Height+2)*6, true);
+		GrStringDraw(&grContext,"B1: on/off", -1, 0, (grContext.psFont->ui8Height+2)*8, true);
+		GrStringDraw(&grContext,"JOY <>: mudar fc", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
+		GrStringDraw(&grContext,"BJOY: trocar filtro", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
+		GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+
+		GrFlush(&grContext);
+}
+
+void desenha_FPF()
+{
+		char str[20];
+	
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrContextBackgroundSet(&grContext, ClrBlack);
+		
+		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+		int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 7) + (grContext.psFont->ui8Height / 2);
+
+
+		GrStringDraw(&grContext,"Filtro Passa Faixa", -1, 0, (grContext.psFont->ui8Height+2)*1, true);
+		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
+		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
+		GrStringDraw(&grContext,"FC superior:", -1, 0, (grContext.psFont->ui8Height+2)*4, true);
+		// 1. Muda a cor do texto para amarelo
+		GrContextForegroundSet(&grContext, ClrYellow);
+
+		sprintf(str,"<<%5d Hz >>",frequencia1);
+		GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
+
+		// 2. Restaura a cor padrão (ex: branco) para o restante da tela
+	 GrContextForegroundSet(&grContext, ClrWhite);
+		GrStringDraw(&grContext,"FC inferior:", -1, 0, (grContext.psFont->ui8Height+2)*6, true);
+		sprintf(str,"<<%5d Hz >>",frequencia2);
+		GrStringDrawCentered(&grContext,str, -1, 64, yPos2, true);
+		GrStringDraw(&grContext,"B1: on/off", -1, 0, (grContext.psFont->ui8Height+2)*8, true);
+		GrStringDraw(&grContext,"JOY <>: mudar fc", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
+		GrStringDraw(&grContext,"BJOY: trocar filtro", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
+		GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+
+		GrFlush(&grContext);
+}
+
+void desenha_seleciona()
+{
+	
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrContextBackgroundSet(&grContext, ClrBlack);
+
+	  int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 4) + (grContext.psFont->ui8Height / 2);
+		int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+		int32_t yPos3 = ((grContext.psFont->ui8Height + 2) * 6) + (grContext.psFont->ui8Height / 2);
+	
+		GrStringDraw(&grContext,"Selecione o filtro:", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
+		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
+		GrContextForegroundSet(&grContext, ClrYellow);
+		GrStringDraw(&grContext,"Passa Altas", -1, 32, yPos1, true);
+		GrContextForegroundSet(&grContext, ClrWhite);
+		GrStringDraw(&grContext,"Passa Faixa", -1, 32, yPos2, true);
+		GrStringDraw(&grContext,"Passa Baixas", -1, 32, yPos3, true);
+		GrStringDraw(&grContext,"JOY <>: mudar filtro", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
+		GrStringDraw(&grContext,"BJOY: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
+
+		GrFlush(&grContext);
+}
 
 /* Define main entry point.  */
 
@@ -479,9 +631,10 @@ int main()
 	  JoyStickButtonInnit();
 		estado_filtro = 0;
 		estado_confirmado = 0;
-		frequencia = 200;
+		frequencia1 = 200;
+		frequencia2 = 200;
     Inicializar_FiltroFIR_DSP();
-	
+		frequencia_atual = 0;
 	
     /* Enter the ThreadX kernel.  */
     tx_kernel_enter();
@@ -536,76 +689,185 @@ void    thread_0_entry(ULONG thread_input)
 				// vê o estado dos botões
 				if (botao1 == 0)
 				{
-					estado_filtro = !estado_filtro;
-					Mensagem msg = ATUALIZA_FILTRO;
-					ULONG msg_envio = (ULONG) msg;
-					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+					//quero mudar o estado do filtro
+					if(tela_atual != TELA_SELECAO)
+					{
+						estado_filtro = !estado_filtro;
+						Mensagem msg = ATUALIZA_FILTRO;
+						ULONG msg_envio = (ULONG) msg;
+						tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+					}
 
 				}
 				
 				if (botao2 == 0)
 				{
-					estado_confirmado = !estado_confirmado;
-					Mensagem msg = ATUALIZA_CONFIRMA;
-					ULONG msg_envio = (ULONG) msg;
-					//envio pra tela
-					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
-					//envio pro filtro
-					tx_queue_send(&fila1, &msg_envio, TX_WAIT_FOREVER);
+					//quero confirmar os parâmetros
+					if(tela_atual != TELA_SELECAO)
+					{
+							estado_confirmado = !estado_confirmado;
+							Mensagem msg = ATUALIZA_CONFIRMA;
+							ULONG msg_envio = (ULONG) msg;
+							//envio pra tela
+							tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+							//envio pro filtro
+							tx_queue_send(&fila1, &msg_envio, TX_WAIT_FOREVER);
+					}
 				}
 				
-				// vê o estado do joystick
+				// vê o estado do joystick e do botão
 				ADCProcessorTrigger(ADC1_BASE,1);
 				while(!ADCIntStatus(ADC1_BASE,1,false));
 				ADCIntClear(ADC1_BASE, 1);					
 	 
 				ADCSequenceDataGet(ADC1_BASE, 1, bufferAxisValues);
-				joyXAxis = bufferAxisValues[0];
+				joyXAxis = bufferAxisValues[0]; 
+				joyYAxis = bufferAxisValues[1];
 					
+				joyStickButtonFlag = MAP_GPIOPinRead(GPIO_PORTC_BASE, GPIO_PIN_6) >> 6;
+				
+				//mexi pra direita
 				if (joyXAxis > 3000)
 				{
-					frequencia += 100;
-					Mensagem msg = ATUALIZA_FREQ;
-					ULONG msg_envio = (ULONG) msg;
-					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
-				}
+					if (tela_atual != TELA_SELECAO) // Só altera frequência se estiver dentro de algum filtro
+					{
+							Mensagem msg;
+							if (tela_atual == TELA_FPF && frequencia_atual == 1)
+							{
+									frequencia2 += 100;
+									msg = ATUALIZA_FREQ2;
+							}
+							else
+							{
+									frequencia1 += 100;
+									msg = ATUALIZA_FREQ1;
+							}
+							ULONG msg_envio = (ULONG) msg;
+							tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+					}
+				}	
+				
+				//mexi pra esquerda
 				else if (joyXAxis < 1000)
 				{
-					frequencia -= 100;
-					Mensagem msg = ATUALIZA_FREQ;
-					ULONG msg_envio = (ULONG) msg;
-					tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+					if (tela_atual != TELA_SELECAO)
+					{
+							Mensagem msg;
+							if (tela_atual == TELA_FPF && frequencia_atual == 1)
+							{
+									frequencia2 -= 100;
+									msg = ATUALIZA_FREQ2;
+							}
+							else
+							{
+									frequencia1 -= 100;
+									msg = ATUALIZA_FREQ1;
+							}
+							ULONG msg_envio = (ULONG) msg;
+							tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
+					}
 				}
+				//mexi pra cima
+				if (joyYAxis > 3000)
+				{
+					//quero ir pro próximo filtro pra cima
+					if(tela_atual == TELA_SELECAO)
+					{
+						if (filtro_selecionado > FILTRO_PASSA_ALTAS) // Só sobe se ainda não estiver no topo (0)
+						{
+							filtro_selecionado = (TipoFiltro)(filtro_selecionado - 1);
+							Mensagem msg = MUDA_TELA1;
+							ULONG msg_envio = (ULONG) msg;
+							tx_queue_send(&fila0, &msg_envio, TX_NO_WAIT);
+						}
+					}
+					else if(tela_atual == TELA_FPF)
+					{
+						if(frequencia_atual == 1)
+						{
+							//mandar pra ele mudar pra frequencia superior
+							frequencia_atual = 0;
+							Mensagem msg = MUDA_TELA2;
+							ULONG msg_envio = (ULONG) msg;
+							tx_queue_send(&fila0, &msg_envio, TX_NO_WAIT);
+						}
+					}
+				}
+				//mexi pra baixo
+				else if (joyYAxis < 1000)
+				{
+					if(tela_atual == TELA_SELECAO)
+					{
+						if (filtro_selecionado < (TOTAL_FILTROS - 1)) // Só desce se não estiver no último (2)
+						{
+								filtro_selecionado = (TipoFiltro)(filtro_selecionado + 1);
+								Mensagem msg = MUDA_TELA1;
+								ULONG msg_envio = (ULONG) msg;
+								tx_queue_send(&fila0, &msg_envio, TX_NO_WAIT); // Avisa a tela para redesenhar
+						}
+					}
+					else if(tela_atual == TELA_FPF)
+					{
+						if(frequencia_atual == 0)
+						{
+							//mandar pra ele mudar pra frequencia inferior
+							frequencia_atual = 1;
+							Mensagem msg = MUDA_TELA2;
+							ULONG msg_envio = (ULONG) msg;
+							tx_queue_send(&fila0, &msg_envio, TX_NO_WAIT);
+						}
+					}
+				}
+				
+				if(joyStickButtonFlag == 0)
+				{
+					if(tela_atual == TELA_SELECAO)
+					{
+						switch (filtro_selecionado)
+						{
+								case FILTRO_PASSA_ALTAS:
+										tela_atual = TELA_FPA;
+										break;
+								case FILTRO_PASSA_FAIXA:
+										tela_atual = TELA_FPF;
+										break;
+								case FILTRO_PASSA_BAIXAS:
+										tela_atual = TELA_FPB;
+										break;
+								case TOTAL_FILTROS:
+									break;
+						}
+							
+						// Envia mensagem para a thread do display limpar a tela e desenhar o novo layout
+						ULONG msg = MUDAR_DE_TELA;
+						tx_queue_send(&fila0, &msg, TX_NO_WAIT);
+					}
+					
+					else
+					{
+						tela_atual = TELA_SELECAO;
+					 	ULONG msg = MUDAR_DE_TELA;
+						tx_queue_send(&fila0, &msg, TX_NO_WAIT);
+					}
+				}
+				
 					
 				// delay de 200 ms
 				tx_thread_sleep(20); 
 		}
 }
 
+
 /* Thread da tela */
 void thread_1_entry(ULONG thread_input)
 {
-	  char str[20];
-
-		GrContextForegroundSet(&grContext, ClrWhite);
-		GrContextBackgroundSet(&grContext, ClrBlack);
-		
-		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 6) + (grContext.psFont->ui8Height / 2);
-
-
-		GrStringDraw(&grContext,"Filtro Passa Baixas", -1, 0, (grContext.psFont->ui8Height+2)*1, true);
-		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
-		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
-		GrStringDraw(&grContext,"Freq. de Corte (fc):", -1, 0, (grContext.psFont->ui8Height+2)*5, true);
-		sprintf(str,"<<%5d Hz >>",frequencia);
-		GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
-		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, 0, (grContext.psFont->ui8Height+2)*7, true);
-		GrStringDraw(&grContext,"B1: on/off", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
-		GrStringDraw(&grContext,"JOY: mudar fc", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
-		GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
-
-		GrFlush(&grContext);
-		
+		char str[20];
+		limpar_tela();
+	  desenha_seleciona();
+		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+    int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 7) + (grContext.psFont->ui8Height / 2);
+	
 		//Fica esperando mudanças para mostrar na tela
 		
 		while(1)
@@ -617,25 +879,122 @@ void thread_1_entry(ULONG thread_input)
 			
 			switch(msg)
 			{
-				case ATUALIZA_FREQ:
+				case MUDAR_DE_TELA:
+				{
+						limpar_tela();
+						switch(tela_atual)
+						{
+							case TELA_SELECAO:
+								desenha_seleciona();
+							  break;
+							case TELA_FPB:
+								desenha_FPB();
+							  break;
+							case TELA_FPA:
+								desenha_FPA();
+							  break;
+							case TELA_FPF:
+								desenha_FPF();
+							  break;
+						}
+						
+						break;
+				}
 				
-					if (frequencia <= 200)
+				case MUDA_TELA1:
+						uint32_t altura = grContext.psFont->ui8Height + 2;
+						int32_t offset_centro = grContext.psFont->ui8Height / 2;
+						const char* nomes[TOTAL_FILTROS] = {
+								"Passa Altas ",
+								"Passa Faixa ",
+								"Passa Baixas"
+						};
+
+						for (int i = 0; i < TOTAL_FILTROS; i++)
+						{
+								if (i == filtro_selecionado)
+								{
+										GrContextForegroundSet(&grContext, ClrYellow); // Item selecionado em amarelo
+								}
+								else
+								{
+										GrContextForegroundSet(&grContext, ClrWhite);  // Outros itens em branco
+								}
+
+								// Desenha cada item uma linha abaixo do outro (a partir da linha 3, por exemplo)
+								int32_t yItem = (altura * (4 + i)) + offset_centro;
+                GrStringDraw(&grContext, nomes[i], -1, 32, yItem, true);
+						}
+
+						// Restaura a cor padrão
+						GrContextForegroundSet(&grContext, ClrWhite);
+						break;
+					
+				case MUDA_TELA2:
+					if(frequencia_atual == 0)
+					{
+						GrContextForegroundSet(&grContext, ClrYellow); // Item selecionado em amarelo
+						sprintf(str,"<<%5d Hz >>",frequencia1);
+						GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
+						GrContextForegroundSet(&grContext, ClrWhite); // Item selecionado em branco
+						sprintf(str,"<<%5d Hz >>",frequencia2);
+						GrStringDrawCentered(&grContext,str, -1, 64, yPos2, true);
+					}
+					else 
+					{
+						GrContextForegroundSet(&grContext, ClrWhite); // Item selecionado em amarelo
+						sprintf(str,"<<%5d Hz >>",frequencia1);
+						GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
+						GrContextForegroundSet(&grContext, ClrYellow); // Item selecionado em branco
+						sprintf(str,"<<%5d Hz >>",frequencia2);
+						GrStringDrawCentered(&grContext,str, -1, 64, yPos2, true);
+						GrContextForegroundSet(&grContext, ClrWhite); // Item selecionado em amarelo
+					}
+					break;
+				
+				case ATUALIZA_FREQ1:
+
+					if (frequencia1 <= 200)
 					{		
-						frequencia = 200;
-						sprintf(str," [%5d Hz >>",frequencia);
+						frequencia1 = 200;
+						sprintf(str," [%5d Hz >>",frequencia1);
 					}
 						
-					else if (frequencia >= 10000)
+					else if (frequencia1 >= 10000)
 					{				
-						frequencia = 10000;
-						sprintf(str,"<<%5d Hz ] ",frequencia);
+						frequencia1 = 10000;
+						sprintf(str,"<<%5d Hz ] ",frequencia1);
 					}
 					else
 					{
-						sprintf(str,"<<%5d Hz >>",frequencia);
+						sprintf(str,"<<%5d Hz >>",frequencia1);
 					}
 					
-					GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
+					GrContextForegroundSet(&grContext, ClrYellow);
+					GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
+					GrContextForegroundSet(&grContext, ClrWhite);
+					break;
+					
+				case ATUALIZA_FREQ2:
+					if (frequencia2 <= 200)
+					{		
+						frequencia2 = 200;
+						sprintf(str," [%5d Hz >>",frequencia2);
+					}
+						
+					else if (frequencia2 >= 10000)
+					{				
+						frequencia2 = 10000;
+						sprintf(str,"<<%5d Hz ] ",frequencia2);
+					}
+					else
+					{
+						sprintf(str,"<<%5d Hz >>",frequencia2);
+					}
+					
+					GrContextForegroundSet(&grContext, ClrYellow);
+					GrStringDrawCentered(&grContext,str, -1, 64, yPos2, true);
+					GrContextForegroundSet(&grContext, ClrWhite);
 					break;
 				
 				case ATUALIZA_FILTRO:
@@ -662,6 +1021,7 @@ void thread_1_entry(ULONG thread_input)
 						GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
 					}
 					break;
+				
 			}
 			GrFlush(&grContext);
 		}
@@ -692,15 +1052,12 @@ void thread_2_entry(ULONG thread_input)
 		{
 			if((Mensagem)msg_recebida == ATUALIZA_CONFIRMA)
 			{
-				atualizarCoeficientesFIR(frequencia);
+				atualizarCoeficientesFIR(frequencia1);
 			}
 		}
     volatile uint16_t *pBloco = pbuffer_pronto;
     pbuffer_pronto = 0;
     filtrarSinal(pBloco);
 	}
-
-
-
 
 }
