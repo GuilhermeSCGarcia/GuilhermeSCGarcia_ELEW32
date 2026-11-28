@@ -385,19 +385,29 @@
           <GroupName>src_my</GroupName>
           <Files>
             <File>
+              <FileName>hw_innit.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\hw_innit.c</FilePath>
+            </File>
+            <File>
               <FileName>main.c</FileName>
               <FileType>1</FileType>
               <FilePath>.\main.c</FilePath>
             </File>
             <File>
-              <FileName>coeficientes_fir.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\coeficientes_fir.c</FilePath>
+              <FileName>hw_innit.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\hw_innit.h</FilePath>
             </File>
             <File>
-              <FileName>coeficientes_fir.h</FileName>
+              <FileName>filtros.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\filtros.c</FilePath>
+            </File>
+            <File>
+              <FileName>filtros.h</FileName>
               <FileType>5</FileType>
-              <FilePath>.\coeficientes_fir.h</FilePath>
+              <FilePath>.\filtros.h</FilePath>
             </File>
           </Files>
         </Group>
