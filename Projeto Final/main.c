@@ -42,7 +42,7 @@
 
 
 //ThreadX
-#define DEMO_STACK_SIZE         1024
+#define DEMO_STACK_SIZE         2048
 #define DEMO_BYTE_POOL_SIZE     9120
 #define NUM_MENSAGENS_FILA 25 // Quantas mensagens cabem na fila
 #define FLAG_ACORDA (1 << 0)
@@ -75,6 +75,7 @@ CHAR *pointer_fila;
 UINT tamanho_fila_bytes = NUM_MENSAGENS_FILA * sizeof(ULONG);
 uint32_t frequencia_atual;
 uint32_t frequencia2;
+bool habilitarFiltragem;
 
 //Variaveis de debug do led
 bool acenderLED1 = false;
@@ -165,14 +166,14 @@ void ADC0SS3_Handler(void)
 {
 	// Limpa o ACK da Interrupção
     ADCIntClearEx(ADC0_BASE, ADC_INT_DMA_SS3);
-	acenderLED1 = !acenderLED1;
+//	acenderLED1 = !acenderLED1;
 
-	if (++cnt_led >= 100)
-	{
-    	cnt_led = 0;
-    	acenderLED1 = !acenderLED1;
-    	blink_led(USER_LED1);
-	}
+//	if (++cnt_led >= 100)
+//	{
+//    	cnt_led = 0;
+//    	acenderLED1 = !acenderLED1;
+//    	blink_led(USER_LED1);
+//	}
 
 	  // Se a estrutura do buffer A foi a que conclui a transferência
     if (uDMAChannelModeGet(UDMA_CHANNEL_ADC3 | UDMA_PRI_SELECT) == UDMA_MODE_STOP)
@@ -233,7 +234,7 @@ void PWM0_3_Handler()
 
 	// Divisor de clock
 	iterador_de_sincronismoPWM++;
-	if(iterador_de_sincronismoPWM < 2)
+	if(iterador_de_sincronismoPWM < 5)
 	{
 		return;
 	}
@@ -386,7 +387,8 @@ void desenha_seleciona()
 	
 		GrStringDraw(&grContext,"Selecione o filtro:", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
 		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
-		GrContextForegroundSet(&grContext, ClrYellow);
+		GrContextForegroundSe
+t(&grContext, ClrYellow);
 		GrStringDraw(&grContext,"Passa Altas", -1, 32, yPos1, true);
 		GrContextForegroundSet(&grContext, ClrWhite);
 		GrStringDraw(&grContext,"Passa Faixa", -1, 32, yPos2, true);
@@ -433,6 +435,7 @@ int main()
 		IntPrioritySet(INT_ADC0SS3, 4 << 5); // ajustando a prioridade para 4
 		estado_filtro = 0;
 		estado_confirmado = 0;
+		habilitarFiltragem = 0;
 		frequencia1 = 200;
 		frequencia2 = 200;
     	Inicializar_FiltroFIR_DSP();
@@ -507,6 +510,7 @@ void    thread_0_entry(ULONG thread_input)
 					//quero confirmar os parâmetros
 					if(tela_atual != TELA_SELECAO)
 					{
+							habilitarFiltragem = !habilitarFiltragem;
 							estado_confirmado = !estado_confirmado;
 							Mensagem msg = ATUALIZA_CONFIRMA;
 							ULONG msg_envio = (ULONG) msg;
@@ -867,7 +871,7 @@ void thread_2_entry(ULONG thread_input)
 		}
     volatile uint16_t *pBloco = pbuffer_pronto;
     pbuffer_pronto = 0;
-    filtrarSinal(pBloco, estado_filtro);
+	if(habilitarFiltragem) filtrarSinal(pBloco, estado_filtro);
 	}
 
 }

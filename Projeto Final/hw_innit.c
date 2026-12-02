@@ -88,9 +88,13 @@ void ADCInnit()
 {
     SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOE); // Ativa o GPIO dos joysticks
     SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC1);
+    SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);  // Ativa o ADC0 para o amostrador do sinal
+    while (!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0)); // Espera os periféricos estabilizarem
 
     while (!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC1)); // Espera os hardwares ficarem prontos
     while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOE));
+
+    ADCClockConfigSet(ADC0_BASE, ADC_CLOCK_SRC_PLL | ADC_CLOCK_RATE_FULL, 15); //liga o ADC a 32KHz exatos
 
     GPIOPinTypeADC(GPIO_PORTE_BASE, GPIO_PIN_4 | GPIO_PIN_3); // Habilita as funções analógicas
 
@@ -104,9 +108,6 @@ void ADCInnit()
     // ADCIntClear(ADC0_BASE, 1); // Limpa qualquer bandeirinha pendente
 
     SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOK); // Ativa o GPIO do gerador
-    SysCtlPeripheralEnable(SYSCTL_PERIPH_ADC0);  // Ativa o ADC0 para o amostrador do sinal
-
-    while (!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC0)); // Espera os periféricos estabilizarem
     while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOK));
 
     GPIOPinTypeADC(GPIO_PORTK_BASE, GPIO_PIN_0); // Função analógica
@@ -225,12 +226,12 @@ void PWMInnit()
     // funcionar de forma dependente, para aguardar o sincronismo global de
     // outros geradores PWM da placa
     PWMGenConfigure(PWM0_BASE, PWM_GEN_3,
-                    PWM_GEN_MODE_DOWN | PWM_GEN_MODE_SYNC);
+                    PWM_GEN_MODE_DOWN | PWM_GEN_MODE_NO_SYNC);
     PWMGenPeriodSet(PWM0_BASE, PWM_GEN_3,
-                    1875); // Para SysClock = 120 MHz -> 120 MHz / 64kHz = 1875
+                    750); // Para SysClock = 120 MHz -> 120 MHz / 120kHz = 1875
 
     // Inicia o duty cycle em 50%
-    PWMPulseWidthSet(PWM0_BASE, PWM_OUT_6, 1875 / 2);
+    PWMPulseWidthSet(PWM0_BASE, PWM_OUT_6, 750 / 2);
 
     // Habilita a saída física no pino e liga a função
     PWMOutputState(PWM0_BASE, PWM_OUT_6_BIT, true);

@@ -55,7 +55,7 @@
 ;   <o> Stack Size (in Bytes) <0x0-0xFFFFFFFF:8>
 ; </h>
 
-Stack_Size      EQU     0x00000200
+Stack_Size      EQU     0x00000800 
 
                 AREA    STACK, NOINIT, READWRITE, ALIGN=3
 ;DR changes: StackMem (alias)

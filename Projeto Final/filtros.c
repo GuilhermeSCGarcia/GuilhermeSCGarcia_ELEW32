@@ -204,11 +204,11 @@ void filtrarSinal(volatile uint16_t *bloco_de_entrada, uint32_t filtro_ativo)
 
     for (i = 0; i < TAMANHO_BLOCO; i++)
     {
-        int32_t duty = (int32_t)(((saida_do_filtro[i] + 2048.0f) * 1875.0f) / 4095.0f);
+        int32_t duty = (int32_t)(((saida_do_filtro[i] + 2048.0f) * 750.0f) / 4095.0f);
         if (duty < 1)   duty = 1;
-        if (duty > 1874) duty = 1874;
+        if (duty > 748) duty = 748;
         pDestino[i] = (uint16_t)duty;
     }
     
-    pPwmProximo = pDestino;
+     pPwmProximo = pDestino;
 }
