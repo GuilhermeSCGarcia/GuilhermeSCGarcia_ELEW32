@@ -283,25 +283,28 @@ void desenha_FPB()
 {
 		char str[20];
 	
+		// Cor do texto
 		GrContextForegroundSet(&grContext, ClrWhite);
+	  // Cor do fundo
 		GrContextBackgroundSet(&grContext, ClrBlack);
 		
-		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
-
+	  // Pra centralizar os elementos na tela
+		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+	  int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 1.4) + (grContext.psFont->ui8Height / 2);
 
 		GrStringDraw(&grContext,"Filtro Passa Baixas", -1, 0, (grContext.psFont->ui8Height+2)*1, true);
 		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
 		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
 		GrStringDraw(&grContext,"Freq. de Corte (fc):", -1, 0, (grContext.psFont->ui8Height+2)*4, true);
-		// 1. Muda a cor do texto para amarelo
+		// Muda a cor do texto para amarelo
 		GrContextForegroundSet(&grContext, ClrYellow);
 
 		sprintf(str,"<<%5d Hz >>",frequencia1);
-		GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
+		GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
 
-		// 2. Restaura a cor padrão (ex: branco) para o restante da tela
+		// Volta pro branco
 		GrContextForegroundSet(&grContext, ClrWhite);
-		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, 0, (grContext.psFont->ui8Height+2)*6, true);
+		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, yPos2, (grContext.psFont->ui8Height+2)*6, true);
 		GrStringDraw(&grContext,"B1: on/off", -1, 0, (grContext.psFont->ui8Height+2)*8, true);
 		GrStringDraw(&grContext,"JOY <>: mudar fc", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
 		GrStringDraw(&grContext,"BJOY: trocar filtro", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
@@ -317,22 +320,24 @@ void desenha_FPA()
 		GrContextForegroundSet(&grContext, ClrWhite);
 		GrContextBackgroundSet(&grContext, ClrBlack);
 		
-		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+	  // Pra centralizar os elementos na tela
+		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
+	  int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 1.4) + (grContext.psFont->ui8Height / 2);
 
 
 		GrStringDraw(&grContext,"Filtro Passa Altas", -1, 0, (grContext.psFont->ui8Height+2)*1, true);
 		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
 		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
 		GrStringDraw(&grContext,"Freq. de Corte (fc):", -1, 0, (grContext.psFont->ui8Height+2)*4, true);
-		// 1. Muda a cor do texto para amarelo
+		// Muda a cor do texto para amarelo
 		GrContextForegroundSet(&grContext, ClrYellow);
 
 		sprintf(str,"<<%5d Hz >>",frequencia1);
-		GrStringDrawCentered(&grContext,str, -1, 64, yPos, true);
+		GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
 
-		// 2. Restaura a cor padrão (ex: branco) para o restante da tela
+		// Volta pro branco
 		GrContextForegroundSet(&grContext, ClrWhite);
-		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, 0, (grContext.psFont->ui8Height+2)*6, true);
+		GrStringDraw(&grContext,"(200Hz - 10kHz)", -1, yPos2, (grContext.psFont->ui8Height+2)*6, true);
 		GrStringDraw(&grContext,"B1: on/off", -1, 0, (grContext.psFont->ui8Height+2)*8, true);
 		GrStringDraw(&grContext,"JOY <>: mudar fc", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
 		GrStringDraw(&grContext,"BJOY: trocar filtro", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
@@ -348,6 +353,7 @@ void desenha_FPF()
 		GrContextForegroundSet(&grContext, ClrWhite);
 		GrContextBackgroundSet(&grContext, ClrBlack);
 		
+		// Para centralizar os elementos na tela
 		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
 		int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 7) + (grContext.psFont->ui8Height / 2);
 
@@ -356,13 +362,13 @@ void desenha_FPF()
 		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
 		GrStringDraw(&grContext,"Filtro : OFF", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
 		GrStringDraw(&grContext,"FC superior:", -1, 0, (grContext.psFont->ui8Height+2)*4, true);
-		// 1. Muda a cor do texto para amarelo
+		// Muda a cor do texto para amarelo
 		GrContextForegroundSet(&grContext, ClrYellow);
 
 		sprintf(str,"<<%5d Hz >>",frequencia1);
 		GrStringDrawCentered(&grContext,str, -1, 64, yPos1, true);
 
-		// 2. Restaura a cor padrão (ex: branco) para o restante da tela
+		// Volta pro branco
 	 GrContextForegroundSet(&grContext, ClrWhite);
 		GrStringDraw(&grContext,"FC inferior:", -1, 0, (grContext.psFont->ui8Height+2)*6, true);
 		sprintf(str,"<<%5d Hz >>",frequencia2);
@@ -387,13 +393,12 @@ void desenha_seleciona()
 	
 		GrStringDraw(&grContext,"Selecione o filtro:", -1, 0, (grContext.psFont->ui8Height+2)*2, true);
 		GrStringDraw(&grContext,"---------------------", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
-		GrContextForegroundSe
-t(&grContext, ClrYellow);
+		GrContextForegroundSet(&grContext, ClrYellow);
 		GrStringDraw(&grContext,"Passa Altas", -1, 32, yPos1, true);
 		GrContextForegroundSet(&grContext, ClrWhite);
 		GrStringDraw(&grContext,"Passa Faixa", -1, 32, yPos2, true);
 		GrStringDraw(&grContext,"Passa Baixas", -1, 32, yPos3, true);
-		GrStringDraw(&grContext,"JOY <>: mudar filtro", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
+		GrStringDraw(&grContext,"JOY ^v: mudar filtro", -1, 0, (grContext.psFont->ui8Height+2)*9, true);
 		GrStringDraw(&grContext,"BJOY: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*10, true);
 
 		GrFlush(&grContext);
@@ -417,28 +422,29 @@ int main()
 																			 
 		MAP_SysCtlPeripheralEnable(SYSCTL_PERIPH_GPIOL);
 		while(!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOL));
-		// 3. Define a direção como ENTRADA
+		// Define a direção como ENTRADA
 		MAP_GPIODirModeSet(GPIO_PORTL_BASE, GPIO_PIN_1 | GPIO_PIN_2, GPIO_DIR_MODE_IN);
 
-		//4. Configura os parâmetros elétricos e liga o Pull-Up interno
+		// Configura os parâmetros elétricos e liga o Pull-Up interno
 		MAP_GPIOPadConfigSet(GPIO_PORTL_BASE, GPIO_PIN_1 | GPIO_PIN_2,
                      GPIO_STRENGTH_2MA, GPIO_PIN_TYPE_STD_WPU);
 		
+		// Inicializações
 		DisplaySetup(&grContext, &width, &height);														 
 		ADCInnit();
-    	uDMAInnit(TabelaControleDMA, buffer_principal, buffer_alternativo, TAMANHO_BLOCO);
-    	timerInit();
-    	PWMInnit();													
-	  	JoyStickButtonInnit();
+    uDMAInnit(TabelaControleDMA, buffer_principal, buffer_alternativo, TAMANHO_BLOCO);
+    timerInit();
+    PWMInnit();													
+	  JoyStickButtonInnit();
 		LEDS_innit();
-		IntPrioritySet(INT_PWM0_3, 3 << 5); //ajustando a priordade para 3
+		IntPrioritySet(INT_PWM0_3, 3 << 5);  //ajustando a priordade para 3
 		IntPrioritySet(INT_ADC0SS3, 4 << 5); // ajustando a prioridade para 4
 		estado_filtro = 0;
 		estado_confirmado = 0;
 		habilitarFiltragem = 0;
 		frequencia1 = 200;
 		frequencia2 = 200;
-    	Inicializar_FiltroFIR_DSP();
+    Inicializar_FiltroFIR_DSP();
 		frequencia_atual = 0;
 	
     /* Enter the ThreadX kernel.  */
@@ -479,8 +485,6 @@ void    tx_application_define(void *first_unused_memory)
     tx_event_flags_create(&acorda, "acorda");
 }
 
-
-
 /* Thread das entradas da IHM  */
 void    thread_0_entry(ULONG thread_input)
 {
@@ -490,9 +494,13 @@ void    thread_0_entry(ULONG thread_input)
 				uint32_t botao1, botao2;
 				botao1 = MAP_GPIOPinRead(GPIO_PORTL_BASE, GPIO_PIN_1);
 				botao2 = MAP_GPIOPinRead(GPIO_PORTL_BASE, GPIO_PIN_2);
+			
+			uint32_t botao1_ant = 1;
+			uint32_t botao2_ant = 1;
+			uint32_t joyBtn_ant = 1;
 				
 				// vê o estado dos botões
-				if (botao1 == 0)
+				if (botao1 == 0 && botao1_ant == 1)
 				{
 					//quero mudar o estado do filtro
 					if(tela_atual != TELA_SELECAO)
@@ -504,8 +512,9 @@ void    thread_0_entry(ULONG thread_input)
 					}
 
 				}
+				botao1_ant = botao1;
 				
-				if (botao2 == 0)
+				if (botao2 == 0 && botao2_ant == 1)
 				{
 					//quero confirmar os parâmetros
 					if(tela_atual != TELA_SELECAO)
@@ -520,6 +529,7 @@ void    thread_0_entry(ULONG thread_input)
 							tx_queue_send(&fila1, &msg_envio, TX_WAIT_FOREVER);
 					}
 				}
+				botao2_ant = botao2;
 				
 				// vê o estado do joystick e do botão
 				ADCProcessorTrigger(ADC1_BASE,1);
@@ -625,7 +635,7 @@ void    thread_0_entry(ULONG thread_input)
 					}
 				}
 				
-				if(joyStickButtonFlag == 0)
+				if(joyStickButtonFlag == 0 && joyBtn_ant == 1)
 				{
 					if(tela_atual == TELA_SELECAO)
 					{
@@ -652,10 +662,12 @@ void    thread_0_entry(ULONG thread_input)
 					else
 					{
 						tela_atual = TELA_SELECAO;
+						filtro_selecionado = FILTRO_PASSA_ALTAS;
 					 	ULONG msg = MUDAR_DE_TELA;
 						tx_queue_send(&fila0, &msg, TX_NO_WAIT);
 					}
 				}
+				joyBtn_ant = joyStickButtonFlag;
 				
 					
 				// delay de 200 ms
@@ -670,7 +682,6 @@ void thread_1_entry(ULONG thread_input)
 		char str[20];
 		limpar_tela();
 	  desenha_seleciona();
-		int32_t yPos = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
 		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
     int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 7) + (grContext.psFont->ui8Height / 2);
 	
@@ -820,11 +831,14 @@ void thread_1_entry(ULONG thread_input)
 				
 					if (estado_confirmado == 1)
 					{
-						GrStringDraw(&grContext,"B2: editar   ", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+						GrStringDraw(&grContext,"Atualizando... ", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+						GrFlush(&grContext); 
+						tx_thread_sleep(200);
+						GrStringDraw(&grContext,"B2: editar    ", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
 					}
 					else
 					{
-						GrStringDraw(&grContext,"B2: confirmar", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
+						GrStringDraw(&grContext,"B2: confirmar ", -1, 0, (grContext.psFont->ui8Height+2)*11, true);
 					}
 					break;
 				
