@@ -44,7 +44,7 @@
 //ThreadX
 #define DEMO_STACK_SIZE         2048
 #define DEMO_BYTE_POOL_SIZE     9120
-#define NUM_MENSAGENS_FILA 25 // Quantas mensagens cabem na fila
+#define NUM_MENSAGENS_FILA 10 // Quantas mensagens cabem na fila
 #define FLAG_ACORDA (1 << 0)
 
 /* Define the ThreadX object control blocks...  */
@@ -102,6 +102,7 @@ void    thread_2_entry(ULONG thread_input);
 UCHAR thread_0_stack[DEMO_STACK_SIZE];
 UCHAR thread_1_stack[DEMO_STACK_SIZE];
 
+// enum das mudanças que podem ser feitas
 typedef enum 
 {
 	ATUALIZA_FREQ1,
@@ -113,6 +114,7 @@ typedef enum
 	MUDAR_DE_TELA
 }Mensagem;
 
+// enum das telas possíveis
 typedef enum {
     TELA_SELECAO,
     TELA_FPB, // Filtro Passa-Baixas
@@ -122,6 +124,14 @@ typedef enum {
 
 volatile TelaAtual tela_atual = TELA_SELECAO; // Exemplo de tela inicial
 
+typedef struct {
+    Mensagem msg;         
+    int32_t tipo_filtro;
+    int32_t freq1;
+    int32_t freq2;
+    int32_t estado_filtro;
+    int32_t confirmacao;
+} DadosMudanca;
 
 // Variável que guarda qual filtro está destacado no menu
 volatile TipoFiltro filtro_selecionado = FILTRO_PASSA_ALTAS;
@@ -196,36 +206,6 @@ void ADC0SS3_Handler(void)
 	//Avisa a thread do filtro que tem bloco para ser lido
     tx_event_flags_set(&acorda,FLAG_ACORDA,TX_OR);
 }
-
-
-//TIMER
-/*void TIMER0A_Handler(void)
-{
-	// Da clear no ACK da Interrupção
-    TimerIntClear(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
-
- 	// Se tiver algo pra chegar atualiza o PWM
-    if (pPwmAtivo != 0)
-    {
-        PWMPulseWidthSet(PWM0_BASE, PWM_OUT_6, pPwmAtivo[iteradorPWM]);
-    }
-
-	//Aumento o iterador até o tamanho do bloco, se processou tudo ele vai pro próximo
-    iteradorPWM++;
-    if (iteradorPWM >= TAMANHO_BLOCO)
-    {
-        iteradorPWM = 0;
-        if (pPwmProximo != 0)
-        {
-            pPwmAtivo = pPwmProximo;
-            pPwmProximo = 0;
-        }
-        else
-        {
-            pPwmAtivo = 0;
-        }
-    }
-}*/
 
 void PWM0_3_Handler()
 {
@@ -473,14 +453,17 @@ void    tx_application_define(void *first_unused_memory)
     tx_byte_allocate(&byte_pool_0, (VOID **) &pointer, DEMO_STACK_SIZE, TX_NO_WAIT);
 
     tx_thread_create(&thread_2, "thread 2", thread_2_entry, 0,  pointer, DEMO_STACK_SIZE, 1, 1, 10, TX_AUTO_START);
+	
+		UINT tamanho_msg_ulong = sizeof(DadosMudanca) / sizeof(ULONG);
+		ULONG tamanho_fila_bytes = NUM_MENSAGENS_FILA * sizeof(DadosMudanca);
 						
 		tx_byte_allocate(&byte_pool_0, (VOID **) &pointer_fila, tamanho_fila_bytes, TX_NO_WAIT);
 		
-		tx_queue_create(&fila0, "fila 0", TX_1_ULONG, pointer_fila, tamanho_fila_bytes);
+		tx_queue_create(&fila0, "fila 0", tamanho_msg_ulong, pointer_fila, tamanho_fila_bytes);
 
 		tx_byte_allocate(&byte_pool_0, (VOID **) &pointer_fila, tamanho_fila_bytes, TX_NO_WAIT);
 		
-		tx_queue_create(&fila1, "fila 1", TX_1_ULONG, pointer_fila, tamanho_fila_bytes);
+		tx_queue_create(&fila1, "fila 1", tamanho_msg_ulong, pointer_fila, tamanho_fila_bytes);
 
     tx_event_flags_create(&acorda, "acorda");
 }
@@ -521,8 +504,18 @@ void    thread_0_entry(ULONG thread_input)
 					{
 							habilitarFiltragem = !habilitarFiltragem;
 							estado_confirmado = !estado_confirmado;
+						
+							DadosMudanca pacote;
 							Mensagem msg = ATUALIZA_CONFIRMA;
 							ULONG msg_envio = (ULONG) msg;
+						
+							DadosMudanca pacote;
+							pacote.msg = ATUALIZA_CONFIRMA;
+							pacote.estado_filtro = estado_filtro;
+							pacote.tipo_filtro = filtro_selecionado;
+						  pacote.freq1 = frequencia1;
+							pacote.freq2 = frequencia2;
+						
 							//envio pra tela
 							tx_queue_send(&fila0, &msg_envio, TX_WAIT_FOREVER);
 							//envio pro filtro
