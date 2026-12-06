@@ -59,23 +59,34 @@ static uint16_t saidaPWM_B[TAMANHO_BLOCO];
 /* Calcula apenas a primeira metade simetrica (0..M) de um FIR Passa-Baixas com janela de Hamming */
 static void Calcular_Metade_PassaBaixas(float32_t fc_hz, float32_t fs_hz, float32_t *metade)
 {
+    //Metade do filtro
     const int32_t M = (NUM_TAPS - 1) / 2;
+    //Frequencia de corte normalizada pela freq de amostragem
     const float32_t wc = 2.0f * PI * (fc_hz / fs_hz);
+    //Soma necessária para fazer a normalização do ganho unitário
     float32_t soma = 0.0f;
 
     for (int32_t n = 0; n <= M; n++)
     {
+        //Reposiciona o indice da sinc para que o centro caia certo no vetor (já que o calculo original vai de -50 a 50 e o vetor vai de 0 a 100)
         int32_t k = n - M;
+        //Proteção caso k = 0
         float32_t hd = (k == 0) ? (wc / PI) : (sinf(wc * (float32_t)k) / (PI * (float32_t)k));
+        //Calcula o valor da janela de Hamming para suavizar a borda 
         float32_t janela = 0.54f - 0.46f * cosf((2.0f * PI * (float32_t)n) / (float32_t)(NUM_TAPS - 1));
+        //Calcula o valor do coeficiente, multiplicando a janela pela sinc
         float32_t val = hd * janela;
 
+        //Coloca o valor correto no vetor
         metade[n] = val;
+
+        //Soma para normalizar o ganho
         soma += (n == M) ? val : (2.0f * val);
     }
 
     if (soma != 0.0f)
     {
+        //Normailzação do ganho para o filtro não alterar a amplitude do sinal
         for (int32_t n = 0; n <= M; n++)
         {
             metade[n] /= soma;
@@ -102,18 +113,24 @@ static void Inverter_Espectral_Metade(float32_t *metade)
  *------------------------------------------------------------------------------*/
 
 void atualizarCoeficientesFIR(TipoFiltro tipo, uint32_t fc1_hz, uint32_t fc2_hz)
-{
+{   
+    //calculo da metado do número de coeficientes do filtro
     const int32_t M = (NUM_TAPS - 1) / 2;
+
+    //vetor auxiliar para o calculo do passa faixa
     float32_t metade_aux[NUM_MEIO_TAPS];
 
+    //guarda de segurança das frequências
     if (fc1_hz < 200)   fc1_hz = 200;
     if (fc1_hz > 10000) fc1_hz = 10000;
     if (fc2_hz < 200)   fc2_hz = 200;
     if (fc2_hz > 10000) fc2_hz = 10000;
 
+    //faz  a conversão para float
     float32_t f1 = (float32_t)fc1_hz;
     float32_t f2 = (float32_t)fc2_hz;
 
+    //determina qual tipo de filtragem deve ser realizada
     switch (tipo)
     {
         case FILTRO_PASSA_BAIXAS:
@@ -127,22 +144,26 @@ void atualizarCoeficientesFIR(TipoFiltro tipo, uint32_t fc1_hz, uint32_t fc2_hz)
 
         case FILTRO_PASSA_FAIXA:
         {
+            //proteção para caso as frequencia superior e inferior estejam invertidas
             float32_t f_low  = (f1 < f2) ? f1 : f2;
             float32_t f_high = (f1 < f2) ? f2 : f1;
             float32_t w0 = 2.0f * PI * (0.5f * (f_low + f_high)) / TAXA_AMOSTRAGEM_HZ;
             float32_t ganho_centro = 0.0f;
 
+            //Fazemos o calculo da frequencias do fc_h e do fc_l
             Calcular_Metade_PassaBaixas(f_high, TAXA_AMOSTRAGEM_HZ, CoeficientesFiltro);
             Calcular_Metade_PassaBaixas(f_low, TAXA_AMOSTRAGEM_HZ, metade_aux);
 
             for (int32_t n = 0; n <= M; n++)
             {
+                //subtração da parte alta com a parte baixa
                 CoeficientesFiltro[n] -= metade_aux[n];
                 ganho_centro += (n == M)
                     ? CoeficientesFiltro[n]
-                    : (2.0f * CoeficientesFiltro[n] * cosf(w0 * (float32_t)(n - M)));
+                    : (2.0f * CoeficientesFiltro[n] * cosf(w0 * (float32_t)(n - M))); //ganho na coeficiente central usando a fórmula da resp. em frequencia do FIR na banda passante)
             }
 
+            //proteção caso o usuário escolha f_l próximo de f_h
             if (fabsf(ganho_centro) > 1e-4f)
             {
                 for (int32_t n = 0; n <= M; n++)
@@ -181,7 +202,10 @@ void filtrarSinal(volatile uint16_t *bloco_de_entrada, uint32_t filtro_ativo)
     }
 
     /* Ping-pong do PWM: escreve no buffer que nao esta sendo lido pela ISR */
+
+    //Esse teste serve para no começo o PWM não começar lendo o bloco que vai começar a ser filtrado
     volatile uint16_t *pOcupado = (pPwmAtivo != 0) ? pPwmAtivo : pPwmProximo;
+    //Escreve no buffer o qual o pwm não está lendo
     uint16_t *pDestino = (pOcupado == saidaPWM_A) ? saidaPWM_B : saidaPWM_A;
 
     for (i = 0; i < TAMANHO_BLOCO; i++)
@@ -202,6 +226,7 @@ void filtrarSinal(volatile uint16_t *bloco_de_entrada, uint32_t filtro_ativo)
         }
     }
 
+    //preenhce o bloco com os valores calculados e com o offset devolvido para manter a integridade do sinal
     for (i = 0; i < TAMANHO_BLOCO; i++)
     {
         int32_t duty = (int32_t)(((saida_do_filtro[i] + 2048.0f) * 750.0f) / 4095.0f);
@@ -210,5 +235,6 @@ void filtrarSinal(volatile uint16_t *bloco_de_entrada, uint32_t filtro_ativo)
         pDestino[i] = (uint16_t)duty;
     }
     
+    //atualiza o buffer para a próxima amostra
      pPwmProximo = pDestino;
 }

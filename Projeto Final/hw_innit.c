@@ -94,7 +94,10 @@ void ADCInnit()
     while (!SysCtlPeripheralReady(SYSCTL_PERIPH_ADC1)); // Espera os hardwares ficarem prontos
     while (!SysCtlPeripheralReady(SYSCTL_PERIPH_GPIOE));
 
-    ADCClockConfigSet(ADC0_BASE, ADC_CLOCK_SRC_PLL | ADC_CLOCK_RATE_FULL, 15); //liga o ADC a 32KHz exatos
+    ADCClockConfigSet(ADC0_BASE, ADC_CLOCK_SRC_PLL | ADC_CLOCK_RATE_FULL, 15); //Configura o clock interno para 16MHz(superápido)
+    //Flag que seleciona o ADC0 como base
+    //Flag para ele usar o clock interno e oscilar rapidamnete
+    //Flag para funcionar na velocidade máxima de taxa de conversão de 240MHz divido por quinze para dar 16Mhz
 
     GPIOPinTypeADC(GPIO_PORTE_BASE, GPIO_PIN_4 | GPIO_PIN_3); // Habilita as funções analógicas
 
@@ -119,9 +122,9 @@ void ADCInnit()
     // FLAG IE: indica para o DMA quando o dado entrou na fila
     // FLAG END: indica que acabou a leitura
 
-    ADCSequenceDMAEnable(ADC0_BASE, 3); // Habilita as interrupções do sequenciador 3
+    ADCSequenceDMAEnable(ADC0_BASE, 3); // Habilita os pedidos de interrupção para o uDMA.
 
-    ADCSequenceEnable(ADC0_BASE, 3);
+    ADCSequenceEnable(ADC0_BASE, 3); // Ativa o sequênciador
 }
 
 /*DMA*/
@@ -136,7 +139,7 @@ void uDMAInnit(uint8_t *tabelaDMA, uint16_t *bufPrincipal, uint16_t *bufAlternat
     uDMAEnable();
     uDMAControlBaseSet(tabelaDMA);
 
-    // Limpa atributos antigos do ADC3 e força o modo de burst único
+    // Limpa atributos antigos do ADC3 e força o modo de burst único (1 amostra para cada amostragem do ADC)
     uDMAChannelAttributeDisable(UDMA_CHANNEL_ADC3, UDMA_ATTR_ALL);
     uDMAChannelAttributeEnable(UDMA_CHANNEL_ADC3, UDMA_ATTR_USEBURST);
 
@@ -154,6 +157,9 @@ void uDMAInnit(uint8_t *tabelaDMA, uint16_t *bufPrincipal, uint16_t *bufAlternat
                               UDMA_ARB_1);
 
     // Configuração da transferência para funcionar em modo Ping Pong
+    //UDMA_CHANNEL_ACD3 é a origem
+    //UDMA PRI_SELECT é a estrutura principal
+    //
     uDMAChannelTransferSet(
         UDMA_CHANNEL_ADC3 | UDMA_PRI_SELECT, UDMA_MODE_PINGPONG,
         (void *)(ADC0_BASE + ADC_O_SSFIFO3), bufPrincipal, tamanhoBloco);
@@ -191,15 +197,9 @@ void timerInit()
     //
     TimerLoadSet(TIMER0_BASE, TIMER_A, 3749);
     //
-    // Configure the counter (TimerB) to count both edges.
-    //
+    //  Linha importante que ativa o bit TAOTE, que liga o estouro do timer com a linha de trigger do ADC0
     TimerControlTrigger(TIMER0_BASE, TIMER_A, true);
     //
-    // Enable the timers.
-
-    // Ativa as interrupções
-    // TimerIntClear(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
-    // TimerIntEnable(TIMER0_BASE, TIMER_TIMA_TIMEOUT);
 }
 
 void PWMInnit()
@@ -217,6 +217,7 @@ void PWMInnit()
     // Multiplexa o pino PK4 para M0PWM6 (tabela do manual)
     GPIOPinConfigure(GPIO_PK4_M0PWM6);
     GPIOPinTypePWM(GPIO_PORTK_BASE, GPIO_PIN_4);
+    GPIOPadConfigSet(GPIO_PORTK_BASE, GPIO_PIN_4, GPIO_STRENGTH_8MA, GPIO_PIN_TYPE_STD);
 
     // Configura o gerador 3 em contagem regressiva
     // A régua do PWM é diferente do ADC, aqui 3,3V é 1000
@@ -226,17 +227,17 @@ void PWMInnit()
     // funcionar de forma dependente, para aguardar o sincronismo global de
     // outros geradores PWM da placa
     PWMGenConfigure(PWM0_BASE, PWM_GEN_3,
-                    PWM_GEN_MODE_DOWN | PWM_GEN_MODE_NO_SYNC);
+                    PWM_GEN_MODE_DOWN | PWM_GEN_MODE_SYNC);
     PWMGenPeriodSet(PWM0_BASE, PWM_GEN_3,
-                    750); // Para SysClock = 120 MHz -> 120 MHz / 120kHz = 1875
+                    750); // Para SysClock = 120 MHz -> 120 MHz / 160kHz = 1875
 
     // Inicia o duty cycle em 50%
     PWMPulseWidthSet(PWM0_BASE, PWM_OUT_6, 750 / 2);
+    PWMSyncUpdate(PWM0_BASE, PWM_GEN_3_BIT);
 
     // Habilita a saída física no pino e liga a função
     PWMOutputState(PWM0_BASE, PWM_OUT_6_BIT, true);
-    PWMGenEnable(PWM0_BASE, PWM_GEN_3);
-
+    //Tirado a inilização daqui para ligar dentro da thread2
     // Habilita as interrupções
     PWMGenIntTrigEnable(PWM0_BASE, PWM_GEN_3, PWM_INT_CNT_ZERO);
     PWMIntEnable(PWM0_BASE, PWM_INT_GEN_3);

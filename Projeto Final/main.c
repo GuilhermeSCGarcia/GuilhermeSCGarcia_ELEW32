@@ -185,29 +185,32 @@ void PWM0_3_Handler()
   if (pPwmAtivo != 0)
   {
       PWMPulseWidthSet(PWM0_BASE, PWM_OUT_6, pPwmAtivo[iteradorPWM]);
+      PWMSyncUpdate(PWM0_BASE, PWM_GEN_3_BIT);
   }
 	iteradorPWM++;
 	
 	// Quando já usou todas as amostras do bloco
   if (iteradorPWM >= TAMANHO_BLOCO)
   {
-      iteradorPWM = 0;
 		  // Se já tem um novo bloco pronto, passa pra ele
       if (pPwmProximo != 0)
       {
+          iteradorPWM = 0;
           pPwmAtivo = pPwmProximo;
           pPwmProximo = 0;
       }
       else
       {
-          pPwmAtivo = 0;
+          iteradorPWM = TAMANHO_BLOCO - 1;
       }
   }
 }
 
 void Timer0_Start() 
 {
-  TimerEnable(TIMER0_BASE, TIMER_A); // Habilita o timer OA para disparar as conversões do ADC
+  iterador_de_sincronismoPWM = 0;
+  iteradorPWM = 0;
+  TimerEnable(TIMER0_BASE, TIMER_A); // Habilita o timer 0A para disparar as conversões do ADC
 }
 
 /* Funções da tela */
@@ -474,8 +477,8 @@ void    Thread_In_IHM_entry(ULONG thread_input)
 							pacote.estado_filtro = estado_filtro; 
 							pacote.tipo_filtro = filtro_selecionado;			
 							pacote.filtragem_habilitada = filtragem_habilitada;
-						  pacote.confirmacao = estado_confirmado;
-						  pacote.freq1 = frequencia1;
+						  	pacote.confirmacao = estado_confirmado;
+						  	pacote.freq1 = frequencia1;
 							pacote.freq2 = frequencia2;
 						
 							// envio pra tela
@@ -569,7 +572,7 @@ void    Thread_In_IHM_entry(ULONG thread_input)
 							pacote.msg = ATUALIZA_TELA_SELECIONADO_FPF;
 							pacote.freq_atual = frequencia_atual_FPF;
 							pacote.freq1 = frequencia1;  
-              pacote.freq2 = frequencia2; 
+              				pacote.freq2 = frequencia2; 
 							tx_queue_send(&fila0, &pacote, TX_NO_WAIT);
 						}
 					}
@@ -586,7 +589,7 @@ void    Thread_In_IHM_entry(ULONG thread_input)
 								filtro_selecionado = (TipoFiltro)(filtro_selecionado + 1);
 							
 								pacote.msg = ATUALIZA_TELA_SELECIONADO_FILTROS;
-							  pacote.tipo_filtro = filtro_selecionado;
+							  	pacote.tipo_filtro = filtro_selecionado;
 								tx_queue_send(&fila0, &pacote, TX_NO_WAIT); 
 						}
 					}
@@ -602,7 +605,7 @@ void    Thread_In_IHM_entry(ULONG thread_input)
 							pacote.msg = ATUALIZA_TELA_SELECIONADO_FPF;
 							pacote.freq_atual = frequencia_atual_FPF;
 							pacote.freq1 = frequencia1;  
-              pacote.freq2 = frequencia2; 
+              				pacote.freq2 = frequencia2; 
 							tx_queue_send(&fila0, &pacote, TX_NO_WAIT);
 						}
 					}
@@ -669,11 +672,11 @@ void Thread_Tela_entry(ULONG thread_input)
 		char str[20];
 	
 		limpar_tela();
-	  desenha_seleciona(); 
+	  	desenha_seleciona(); 
 	
-	  // posições pra desenhar centralizado
+	  	// posições pra desenhar centralizado
 		int32_t yPos1 = ((grContext.psFont->ui8Height + 2) * 5) + (grContext.psFont->ui8Height / 2);
-    int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 7) + (grContext.psFont->ui8Height / 2);
+    	int32_t yPos2 = ((grContext.psFont->ui8Height + 2) * 7) + (grContext.psFont->ui8Height / 2);
 	
 		//Fica esperando mudanças para mostrar na tela
 		
@@ -729,7 +732,7 @@ void Thread_Tela_entry(ULONG thread_input)
 
 								// printo cada um a partir da linha 4
 								int32_t yItem = (altura * (4 + i)) + offset_centro;
-                GrStringDraw(&grContext, nomes[i], -1, 32, yItem, true);
+               			GrStringDraw(&grContext, nomes[i], -1, 32, yItem, true);
 						}
 
 						// volta pro branco
@@ -815,9 +818,9 @@ void Thread_Tela_entry(ULONG thread_input)
 					{
 						GrStringDraw(&grContext,"Filtro : ON ", -1, 0, (grContext.psFont->ui8Height+2)*3, true);
 
-					
-					break;
-				}
+					}
+
+				break;
 				
 				case ATUALIZA_CONFIRMA:
 				{
@@ -857,12 +860,14 @@ void Thread_Filtro_entry(ULONG thread_input)
 		IntEnable(INT_ADC0SS3);
 		IntEnable(INT_PWM0_3);
 
+		PWMGenEnable(PWM0_BASE, PWM_GEN_3);
+		PWMSyncUpdate(PWM0_BASE, PWM_GEN_3_BIT);
 		Timer0_Start();
 
 		ULONG FLAG_STATUS;
 		ULONG status;
-
-		uint32_t frequencia1, frequencia2, filtro_selecionado, estado_filtro, filtragem_habilitada;
+		
+		uint32_t frequencia1 = 200, frequencia2 = 200, filtro_selecionado = 0, estado_filtro = 0, filtragem_habilitada = 0;
 
 		while(1)
 		{
@@ -883,7 +888,10 @@ void Thread_Filtro_entry(ULONG thread_input)
 				atualizarCoeficientesFIR(filtro_selecionado, frequencia1, frequencia2);
 			}
 			
+			//copio o endereço do bloco a ser processado pelo filtro definido pela ISR do ADC(uDMA)
 			volatile uint16_t *pBloco = pbuffer_pronto;
+
+			//Indicação que  bloco foi consumido
 			pbuffer_pronto = 0;
 			
 			if(filtragem_habilitada == 1) 
