@@ -145,9 +145,9 @@ void uDMAInnit(uint8_t *tabelaDMA, uint16_t *bufPrincipal, uint16_t *bufAlternat
 
     // Configuração dos parâmetros de barramento para o buffer A e o buffer B
     // Dados de 16 bits (UDMA_SIZE_16)
-    // Origem fixa no registrador da FIFO (UDMA_SRC_INC_NONE)
-    // Destino incrementa de 2 em 2 bytes na RAM (UDMA_DST_INC_16)
-    // Arbitragem de 1 em 1 transferência para não prender o barramento
+    // Origem fixa no registrador da FIFO do ADC (UDMA_SRC_INC_NONE) toda amostra sai do mesmo endereço (sequenciador do adc)
+    // Destino incrementa de 2 em 2 bytes na RAM (UDMA_DST_INC_16) cada amostra é armazenado de 16 em 16 bits no buffer
+    // Arbitragem de 1 em 1 transferência para não prender o barramento (sequenciador gera só um valor que é transferido de uma em uma vez)
     // (UDMA_ARB_1)
     uDMAChannelControlSet(UDMA_CHANNEL_ADC3 | UDMA_PRI_SELECT,
                           UDMA_SIZE_16 | UDMA_SRC_INC_NONE | UDMA_DST_INC_16 |

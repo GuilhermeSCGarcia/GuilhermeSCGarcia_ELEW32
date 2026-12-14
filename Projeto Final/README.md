@@ -617,4 +617,9 @@ Temos que $\mathbf{47,45\%} < 77,98\%$.
 
 Dessa forma, essas $3$ tarefas são escalonáveis, e ainda restam **$1642,1\,\mu\text{s}$ ($52,55$%)** para a `Thread_In_IHM` e para a `Thread_Tela`, o que é bastante suficiente se considerarmos que, enquanto o filtro está funcionando (que é a situação crítica analisada), os únicos eventos possíveis são a atualização da tela de `"Aplicando parâmetros!"` para `"Editar"` e o pressionamento do botão B2. Como esses dois eventos acontecem em escala humana ($20\text{ ms}$ a $100\text{ ms}$), sua execução pode ser parcelada ao longo do tempo livre entre os blocos. A maior carga de entrada de dados pela `Thread_In_IHM` e as atualizações completas da tela acontecem apenas enquanto o filtro está pausado — momento em que não há restrição de tempo rígido. Portanto, todo o sistema é escalonável.
 
-Os valores usados para estimar o tempo das instruções foram retirados do ARM Cortex-M4 Technical Reference Manual, apenas o tempo do rearme do descritor de ping-pong foi estimado sem fontes. 
+Os valores usados para estimar o tempo das instruções foram retirados do ARM Cortex-M4 Technical Reference Manual, apenas o tempo do rearme do descritor de ping-pong foi estimado sem fontes.
+
+
+# Demonstração em Vídeo:
+
+[![Vídeo de Funcionamento do Sistema](https://img.youtube.com/vi/GLv4HOPs-Ug/0.jpg)](https://youtu.be/GLv4HOPs-Ug)

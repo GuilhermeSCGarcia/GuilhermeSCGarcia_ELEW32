@@ -44,8 +44,8 @@
 #include "tx_port.h"
 
 /*DEFINES*/
-#define DEMO_STACK_SIZE         2048
-#define DEMO_BYTE_POOL_SIZE     9120
+#define DEMO_STACK_SIZE         2048 //Para as threads suportarem com folga vetor de coenficientes, do DSP, das chamadas das funções da tela 
+#define DEMO_BYTE_POOL_SIZE     9120 //3x2048 = 6144 + 2*360 = 720 (filas)
 #define NUM_MENSAGENS_FILA        10 // Quantas mensagens cabem na fila
 #define FLAG_ACORDA          (1 << 0)
 
@@ -375,10 +375,10 @@ int main()
 		// Inicializações
 		DisplaySetup(&grContext, &width, &height);														 
 		ADCInnit();
-    uDMAInnit(TabelaControleDMA, buffer_principal, buffer_alternativo, TAMANHO_BLOCO);
-    timerInit();
-    PWMInnit();													
-	  JoyStickButtonInnit();
+    	uDMAInnit(TabelaControleDMA, buffer_principal, buffer_alternativo, TAMANHO_BLOCO);
+    	timerInit();
+    	PWMInnit();													
+	  	JoyStickButtonInnit();
 		Inicializar_FiltroFIR_DSP();
 				
 		// Prioridades da interrupções
